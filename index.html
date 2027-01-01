@@ -1421,10 +1421,6 @@ function renderRangeBox(){
   box.appendChild(row);
 
   box.appendChild(el('div', 'rSum', 'المدى المختار: ' + rangeLabelText()));
-  var _pb = periodBounds();
-  if (_pb && _pb.hi && dateNum(RANGE.to) > _pb.hi) {
-    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb.hi) + ' — الأيام اللي بعده فاضية.'));
-  }
   if (RANGE.warn) box.appendChild(el('div', 'rngNote', RANGE.warn));
   box.appendChild(el('div', 'note', 'الفلتر بيأثر على: نسب الفروع · غرامات الفروع والكباتن · الاستثناءات. باقي الكروت جاية من تابات مفيهاش تاريخ، فهي للشهر كامل.'));
   return box;
@@ -2793,10 +2789,6 @@ function filterCard(o){
   row2.appendChild(tw);
   box.appendChild(row2);
   box.appendChild(el('div', 'rSum', o.sumText ? o.sumText(f, t) : ''));
-  var _pb2 = periodBounds();
-  if (_pb2 && _pb2.hi && t > _pb2.hi) {
-    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb2.hi) + ' — الأيام اللي بعده فاضية.'));
-  }
   if (o.note) box.appendChild(el('div', 'rngNote', o.note));
   return box;
 }
