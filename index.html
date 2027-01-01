@@ -366,9 +366,18 @@
     .dV{font-size:14px}
     .dLbl2{font-size:12px}
   }
+  /* --- pull to refresh (standalone home-screen page) --- */
+  html,body{overscroll-behavior-y:contain}
+  #ptrInd{position:fixed;top:10px;left:50%;transform:translate(-50%,-70px);opacity:0;z-index:120;display:flex;align-items:center;gap:8px;background:#0f1a4b;color:#fff;border-radius:999px;padding:9px 15px;font:600 12.5px/1.2 "Segoe UI",Tahoma,Arial,sans-serif;box-shadow:0 8px 22px rgba(15,26,75,.3);pointer-events:none;transition:opacity .14s ease;white-space:nowrap}
+  #ptrInd.show{opacity:1}
+  #ptrInd .ptrIc{display:inline-flex;font-size:15px;line-height:1}
+  #ptrInd.spin .ptrIc{animation:spin .85s linear infinite}
+  #refreshBtn.busy{color:transparent;border-color:var(--line);position:relative;padding-left:1px}
+  #refreshBtn.busy::after{content:'';position:absolute;top:50%;left:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border:2px solid #cbb8ff;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
 </style>
 </head>
 <body>
+<div id="ptrInd" aria-hidden="true"><span class="ptrIc">↻</span><span class="ptrTx">اسحب للتحديث</span></div>
 <div id="bootWrap" style="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#0f1a4b;color:#fff;border-radius:12px;padding:10px 14px;font:600 13px/1.5 'Segoe UI',Tahoma,Arial,sans-serif;text-align:center;box-shadow:0 6px 20px rgba(15,26,75,.25)">بيت حمّلوا الداتا…</div>
 
 <div id="pendingNote" hidden style="max-width:980px;margin:10px auto 0;background:#fff8f2;border:1px solid #ffd9bf;color:#8a3d00;border-radius:12px;padding:10px 14px;font-size:13px">الاستثناءات وغرامات House Rules بيتحمّلوا دلوقتي — الأرقام هتظهر خلال دقيقة تقريبًا.</div>
@@ -2421,7 +2430,8 @@ function wireExport(){
   if (rf) rf.addEventListener('click', function(ev){
     try { saveUiState(); } catch (e) {}
     try { rf.setAttribute('href', refreshHref()); } catch (e2) {}
-     
+    if (ev && ev.preventDefault) ev.preventDefault();
+    hardRefresh();
   });
   var desktop = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches && (navigator.maxTouchPoints || 0) === 0;
   if (share && (!navigator.share || desktop)) share.hidden = true;
@@ -2492,6 +2502,111 @@ function switchTab(id, push){
 }
 
  
+var PTR = { busy: false, pulling: false, dy: 0, y0: 0, x0: 0 };
+
+function ptrEl(){ return document.getElementById('ptrInd'); }
+function ptrText(t){ var i = ptrEl(); if (!i) return; var s = i.querySelector('.ptrTx'); if (s) s.textContent = t; }
+function ptrMove(px){
+  var i = ptrEl(); if (!i) return;
+  i.style.transform = 'translate(-50%,' + px + 'px)';
+  i.style.opacity = px > 4 ? String(Math.min(1, px / 55)) : '0';
+}
+function ptrReset(){
+  var i = ptrEl(); if (!i) return;
+  i.classList.remove('show', 'spin');
+  i.style.transform = 'translate(-50%,-70px)';
+  i.style.opacity = '0';
+  ptrText('اسحب للتحديث');
+}
+function refreshBusy(on){
+  var b = document.getElementById('refreshBtn');
+  if (b) { if (on) b.classList.add('busy'); else b.classList.remove('busy'); }
+  var i = ptrEl();
+  if (i) {
+    if (on) { i.classList.add('show', 'spin'); i.style.transform = 'translate(-50%,0)'; i.style.opacity = '1'; ptrText('بيتحدث…'); }
+    else { i.classList.remove('spin'); }
+  }
+}
+
+function hardRefresh(){
+  if (PTR.busy) return;
+  PTR.busy = true;
+  PTR.pulling = false;
+  refreshBusy(true);
+  var cb = '__turboRefresh' + Date.now();
+  var finished = false, applied = false;
+  function apply(d){
+    applied = true;
+    try {
+      P = d;
+      buildIndex(); buildDatalist(); rangeLoad();
+      var lbl = document.getElementById('updatedLbl');
+      if (lbl) lbl.textContent = fmtUpdated(P.updated);
+      updatePeriodLbl();
+      render(selected || '', false);
+      applyTab();
+    } catch (e) {}
+  }
+  function finish(ok){
+    if (finished) return; finished = true;
+    PTR.busy = false;
+    refreshBusy(false);
+    ptrReset();
+    try { delete window[cb]; } catch (e) {}
+    toast(ok ? 'البيانات اتحدثت' : 'الريفريش مكمّلش — جرّب تاني');
+  }
+  window[cb] = function(d){
+    if (!d || !d.version) { finish(false); return; }
+    apply(d);
+    finish(true);
+    try { if (P && P.pending && P.pending.length) warmHeavy(); } catch (e) {}
+  };
+  var s = document.createElement('script');
+  s.src = withTok((APP_URL || '') + (APP_URL.indexOf('?') >= 0 ? '&' : '?') + 'api=payload&f=1&h=1&cb=' + cb + '&r=' + Date.now());
+  s.onerror = function(){ finish(false); };
+  document.body.appendChild(s);
+  setTimeout(function(){ if (!finished && !applied) ptrText('بيتحدث… ممكن ياخد دقيقة'); }, 8000);
+  setTimeout(function(){ if (!applied) finish(false); }, 90000);
+}
+
+function ptrInit(){
+  var i = ptrEl();
+  if (!i || PTR.init) return;
+  PTR.init = true;
+  var TH = 42;
+  document.addEventListener('touchstart', function(e){
+    if (PTR.busy) return;
+    if (e.touches.length !== 1) { PTR.pulling = false; return; }
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) { PTR.pulling = false; return; }
+    PTR.y0 = e.touches[0].clientY;
+    PTR.x0 = e.touches[0].clientX;
+    PTR.dy = 0;
+    PTR.pulling = true;
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e){
+    if (!PTR.pulling || PTR.busy) return;
+    if (e.touches.length !== 1) { PTR.pulling = false; return; }
+    var dyy = e.touches[0].clientY - PTR.y0;
+    var dxx = Math.abs(e.touches[0].clientX - PTR.x0);
+    if (dyy <= 0 || dxx > Math.abs(dyy)) { PTR.dy = 0; ptrMove(-70); return; }
+    if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) { PTR.pulling = false; PTR.dy = 0; ptrMove(-70); return; }
+    PTR.dy = Math.min(150, dyy * 0.55);
+    if (e.cancelable) { try { e.preventDefault(); } catch (e2) {} }
+    var px = PTR.dy - 70;
+    ptrMove(px);
+    ptrText(PTR.dy >= TH ? 'سيب عشان يحدّث' : 'اسحب للتحديث');
+  }, { passive: false });
+  var end = function(){
+    if (!PTR.pulling) return;
+    PTR.pulling = false;
+    if (PTR.dy >= TH) { ptrText('بيتحدث…'); hardRefresh(); }
+    else { ptrReset(); }
+    PTR.dy = 0;
+  };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', function(){ PTR.pulling = false; PTR.dy = 0; if (!PTR.busy) ptrReset(); }, { passive: true });
+}
+
 function warmHeavy(){
   if (!P || !P.pending || !P.pending.length) return;
   var cb = '__turboWarm' + Date.now();
@@ -3093,6 +3208,7 @@ try {
 } catch (err) {}
 if (startBranch) { input.value = startBranch; render(startBranch, false); }
 else { render('', false); }
+try { ptrInit(); } catch (ePtr) {}
 setTimeout(warmHeavy, 400);
 </script>
 <script>
