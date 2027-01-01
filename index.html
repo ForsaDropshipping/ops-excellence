@@ -2755,6 +2755,10 @@ function filterCard(o){
   row2.appendChild(tw);
   box.appendChild(row2);
   box.appendChild(el('div', 'rSum', o.sumText ? o.sumText(f, t) : ''));
+  var _pb2 = periodBounds();
+  if (_pb2 && _pb2.hi && _pb2.hi < todayNum()) {
+    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb2.hi) + ' — مفيش داتا بعده، فـ«آخر ٧ أيام» معناها آخر ٧ أيام فيها بيانات.'));
+  }
   if (o.note) box.appendChild(el('div', 'rngNote', o.note));
   return box;
 }
