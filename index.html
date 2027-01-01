@@ -951,9 +951,27 @@ function rangeNums(){
   return [f, t];
 }
 
+function todayNum(){ var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function periodBounds(){
+  if (P && P.rates && P.rates.ok && P.rates.min && P.rates.max) return { lo: P.rates.min, hi: P.rates.max };
+  return dataBounds();
+}
+function setUpdatedLbl(){
+  var el2 = document.getElementById('updatedLbl');
+  if (!el2) return;
+  var txt = fmtUpdated(P.updated).replace('آخر تحديث للبيانات: ', 'آخر قراءة للبيانات: ');
+  var pb = periodBounds();
+  if (pb && pb.hi) txt += ' · آخر يوم فيه بيانات: ' + dateLabel(pb.hi);
+  el2.textContent = txt;
+}
 function dataBounds(){
   var lo = 0, hi = 0;
-  var take = function(a, b){ a = normD(a); b = normD(b); if (a && (!lo || a < lo)) lo = a; if (b && b > hi) hi = b; };
+  var lim = todayNum() + 1;
+  var take = function(a, b){
+    a = normD(a); b = normD(b);
+    if (a > lim) a = 0; if (b > lim) b = 0;
+    if (a && (!lo || a < lo)) lo = a; if (b && b > hi) hi = b;
+  };
   if (P.rates && P.rates.ok) take(P.rates.min, P.rates.max);
   if (F) {
     ['b', 'c', 'ex'].forEach(function(k){
@@ -1352,7 +1370,7 @@ function renderRangeBox(){
     var qb = document.createElement('button');
     qb.type = 'button';
     qb.className = 'qbtn';
-    var bd2 = dataBounds();
+    var bd2 = periodBounds();
     var rr = qd[1] ? lastNDaysRange(bd2.lo, bd2.hi, qd[1]) : rangeDefault();
     var isOn = (RANGE.from === rr.from && RANGE.to === rr.to);
     if (isOn) qb.className += ' on';
@@ -1369,6 +1387,10 @@ function renderRangeBox(){
   box.appendChild(row);
 
   box.appendChild(el('div', 'rSum', 'المدى المختار: ' + rangeLabelText()));
+  var _pb = periodBounds();
+  if (_pb && _pb.hi && _pb.hi < todayNum()) {
+    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb.hi) + ' — مفيش داتا بعده، فـ«آخر ٧ أيام» معناها آخر ٧ أيام فيها بيانات.'));
+  }
   if (RANGE.warn) box.appendChild(el('div', 'rngNote', RANGE.warn));
   box.appendChild(el('div', 'note', 'الفلتر بيأثر على: نسب الفروع · غرامات الفروع والكباتن · الاستثناءات. باقي الكروت جاية من تابات مفيهاش تاريخ، فهي للشهر كامل.'));
   return box;
@@ -2541,8 +2563,7 @@ function hardRefresh(){
     try {
       P = d;
       buildIndex(); buildDatalist(); rangeLoad();
-      var lbl = document.getElementById('updatedLbl');
-      if (lbl) lbl.textContent = fmtUpdated(P.updated);
+      setUpdatedLbl();
       updatePeriodLbl();
       render(selected || '', false);
       applyTab();
@@ -2619,8 +2640,7 @@ function warmHeavy(){
       try {
         P = data;
         buildIndex(); buildDatalist(); rangeLoad();
-        var lbl = document.getElementById('updatedLbl');
-        if (lbl) lbl.textContent = fmtUpdated(P.updated);
+        setUpdatedLbl();
         render(selected || '', false);
         applyTab();
         toast('الاستثناءات والغرامات وصلت');
@@ -2988,7 +3008,7 @@ function renderCapList(){
  
 restoreUiState();
 updatePeriodLbl();
-document.getElementById('updatedLbl').textContent = fmtUpdated(P.updated);
+setUpdatedLbl();
 var bl = document.getElementById('builtLbl');
 if (bl) bl.textContent = BUILD_AT ? ('الصفحة اتبنت ' + BUILD_AT) : '';
 document.getElementById('verLbl').textContent = BUILD_VER || P.version || '';
