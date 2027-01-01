@@ -952,6 +952,16 @@ function rangeNums(){
 }
 
 function todayNum(){ var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function yesterdayNum(){ var d = new Date(); d.setDate(d.getDate() - 1); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function calLastNDays(n){ var e = yesterdayNum(); return { from: dateStr(addDaysK(e, -(n - 1))), to: dateStr(e) }; }
+function setFieldBounds(inp, bd){
+  if (!inp) return;
+  if (bd && bd.lo) inp.min = dateStr(bd.lo);
+  var hi = (bd && bd.hi) || 0;
+  var y = yesterdayNum();
+  if (y > hi) hi = y;
+  if (hi) inp.max = dateStr(hi);
+}
 function periodBounds(){
   if (P && P.rates && P.rates.ok && P.rates.min && P.rates.max) return { lo: P.rates.min, hi: P.rates.max };
   return dataBounds();
@@ -1359,10 +1369,7 @@ function renderRangeBox(){
   var row = el('div', 'rRow dRow');
   var fld = function(lbl, id, val){
     var f = dateField(lbl, id, val, onRangeChange);
-    var inp = f.__inp;
-    if (P.rates && P.rates.ok) { inp.min = dateStr(P.rates.min); inp.max = dateStr(P.rates.max); }
-    var bd = dataBounds();
-    if (bd.lo) { inp.min = dateStr(bd.lo); inp.max = dateStr(bd.hi); }
+    setFieldBounds(f.__inp, dataBounds());
     return f;
   };
   var qrow = el('div', 'quick');
@@ -1371,7 +1378,7 @@ function renderRangeBox(){
     qb.type = 'button';
     qb.className = 'qbtn';
     var bd2 = periodBounds();
-    var rr = qd[1] ? lastNDaysRange(bd2.lo, bd2.hi, qd[1]) : rangeDefault();
+    var rr = qd[1] ? calLastNDays(qd[1]) : rangeDefault();
     var isOn = (RANGE.from === rr.from && RANGE.to === rr.to);
     if (isOn) qb.className += ' on';
     qb.textContent = qd[0];
@@ -1388,8 +1395,8 @@ function renderRangeBox(){
 
   box.appendChild(el('div', 'rSum', 'المدى المختار: ' + rangeLabelText()));
   var _pb = periodBounds();
-  if (_pb && _pb.hi && _pb.hi < todayNum()) {
-    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb.hi) + ' — مفيش داتا بعده، فـ«آخر ٧ أيام» معناها آخر ٧ أيام فيها بيانات.'));
+  if (_pb && _pb.hi && dateNum(RANGE.to) > _pb.hi) {
+    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb.hi) + ' — الأيام اللي بعده فاضية.'));
   }
   if (RANGE.warn) box.appendChild(el('div', 'rngNote', RANGE.warn));
   box.appendChild(el('div', 'note', 'الفلتر بيأثر على: نسب الفروع · غرامات الفروع والكباتن · الاستثناءات. باقي الكروت جاية من تابات مفيهاش تاريخ، فهي للشهر كامل.'));
@@ -2708,8 +2715,11 @@ function capRange(){
   var bd = capBounds();
   var f = CAP.from ? dateNum(CAP.from) : bd.lo;
   var t = CAP.to ? dateNum(CAP.to) : bd.hi;
-  if (bd.lo) { if (f < bd.lo) f = bd.lo; if (f > bd.hi) f = bd.hi; }
-  if (bd.lo) { if (t < bd.lo) t = bd.lo; if (t > bd.hi) t = bd.hi; }
+  var _top = Math.max(bd.hi || 0, todayNum());
+  if (bd.lo) { if (f < bd.lo) f = bd.lo; }
+  if (_top) { if (f > _top) f = _top; }
+  if (bd.lo) { if (t < bd.lo) t = bd.lo; }
+  if (_top) { if (t > _top) t = _top; }
   if (f > t) { var x = f; f = t; t = x; }
   return [f, t];
 }
@@ -2734,12 +2744,13 @@ function filterCard(o){
   [['اليوم', 1], ['آخر ٧ أيام', 7], ['آخر ٣٠ يوم', 30], ['الشهر كامل', 0]].forEach(function(qd){
     var qb = document.createElement('button');
     qb.type = 'button';
-    var rr = qd[1] ? lastNDaysRange(bd.lo, bd.hi, qd[1]) : { from: dateStr(bd.lo), to: dateStr(bd.hi) };
+    var rr = (qd[1] === 1) ? { from: dateStr(todayNum()), to: dateStr(todayNum()) } : (qd[1] ? calLastNDays(qd[1]) : { from: dateStr(bd.lo), to: dateStr(bd.hi) });
     qb.className = 'qbtn' + ((st.from === rr.from && st.to === rr.to) ? ' on' : '');
     qb.textContent = qd[0];
     qb.addEventListener('click', function(){
       st.from = rr.from; st.to = rr.to;
       if (o.onChange) o.onChange();
+      try { updatePeriodLbl(); } catch (eUpd) {}
     });
     qrow.appendChild(qb);
   });
@@ -2747,17 +2758,17 @@ function filterCard(o){
   var rg = (o.range ? o.range() : [dateNum(st.from), dateNum(st.to)]);
   var f = rg[0], t = rg[1];
   var row2 = el('div', 'rRow dRow');
-  var fw = dateField('من', o.idFrom, dateStr(f), function(inp){ st.from = inp.value; if (o.onChange) o.onChange(); });
-  if (bd.lo) { fw.__inp.min = dateStr(bd.lo); fw.__inp.max = dateStr(bd.hi); }
+  var fw = dateField('من', o.idFrom, dateStr(f), function(inp){ st.from = inp.value; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd2) {} });
+  setFieldBounds(fw.__inp, bd);
   row2.appendChild(fw);
-  var tw = dateField('إلى', o.idTo, dateStr(t), function(inp){ st.to = inp.value; if (o.onChange) o.onChange(); });
-  if (bd.lo) { tw.__inp.min = dateStr(bd.lo); tw.__inp.max = dateStr(bd.hi); }
+  var tw = dateField('إلى', o.idTo, dateStr(t), function(inp){ st.to = inp.value; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd3) {} });
+  setFieldBounds(tw.__inp, bd);
   row2.appendChild(tw);
   box.appendChild(row2);
   box.appendChild(el('div', 'rSum', o.sumText ? o.sumText(f, t) : ''));
   var _pb2 = periodBounds();
-  if (_pb2 && _pb2.hi && _pb2.hi < todayNum()) {
-    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb2.hi) + ' — مفيش داتا بعده، فـ«آخر ٧ أيام» معناها آخر ٧ أيام فيها بيانات.'));
+  if (_pb2 && _pb2.hi && t > _pb2.hi) {
+    box.appendChild(el('div', 'rngNote', 'آخر يوم فيه بيانات هو ' + dateLabel(_pb2.hi) + ' — الأيام اللي بعده فاضية.'));
   }
   if (o.note) box.appendChild(el('div', 'rngNote', o.note));
   return box;
@@ -2777,7 +2788,7 @@ function renderCaptains(){
   }
   var bd = capBounds();
   if (!CAP.from && !CAP.to) {
-    var l7 = lastNDaysRange(bd.lo, bd.hi, 7);
+    var l7 = calLastNDays(7);
     CAP.from = l7.from; CAP.to = l7.to;
   }
   if (!CAP.from) CAP.from = dateStr(bd.lo);
@@ -3101,8 +3112,11 @@ function teamRange(){
   var bd = teamBounds();
   var f = dateNum(TEAM.from) || bd.lo;
   var t = dateNum(TEAM.to) || bd.hi;
-  if (bd.lo) { if (f < bd.lo) f = bd.lo; if (f > bd.hi) f = bd.hi; }
-  if (bd.lo) { if (t < bd.lo) t = bd.lo; if (t > bd.hi) t = bd.hi; }
+  var _top = Math.max(bd.hi || 0, todayNum());
+  if (bd.lo) { if (f < bd.lo) f = bd.lo; }
+  if (_top) { if (f > _top) f = _top; }
+  if (bd.lo) { if (t < bd.lo) t = bd.lo; }
+  if (_top) { if (t > _top) t = _top; }
   if (f > t) { var x = f; f = t; t = x; }
   return [f, t];
 }
@@ -3191,7 +3205,7 @@ function renderTeam(){
   }
   var bd = teamBounds();
   if (bd.lo) {
-    if (!TEAM.from && !TEAM.to) { var l7 = lastNDaysRange(bd.lo, bd.hi, 7); TEAM.from = l7.from; TEAM.to = l7.to; }
+    if (!TEAM.from && !TEAM.to) { var l7 = calLastNDays(7); TEAM.from = l7.from; TEAM.to = l7.to; }
     if (!TEAM.from) TEAM.from = dateStr(bd.lo);
     if (!TEAM.to) TEAM.to = dateStr(bd.hi);
     box.appendChild(filterCard({
