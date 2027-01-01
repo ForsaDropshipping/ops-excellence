@@ -1420,8 +1420,8 @@ function renderRangeBox(){
   row.appendChild(fld('إلى', 'dTo', RANGE.to));
   box.appendChild(row);
 
+  box.appendChild(el('div', 'rSum', 'المدى المختار: ' + rangeLabelText()));
   if (RANGE.warn) box.appendChild(el('div', 'rngNote', RANGE.warn));
-  box.appendChild(el('div', 'note', 'الفلتر بيأثر على: نسب الفروع · غرامات الفروع والكباتن · الاستثناءات. باقي الكروت جاية من تابات مفيهاش تاريخ، فهي للشهر كامل.'));
   return box;
 }
 
@@ -2787,6 +2787,7 @@ function filterCard(o){
   setFieldBounds(tw.__inp, bd);
   row2.appendChild(tw);
   box.appendChild(row2);
+  box.appendChild(el('div', 'rSum', o.sumText ? o.sumText(f, t) : ''));
   if (o.note) box.appendChild(el('div', 'rngNote', o.note));
   return box;
 }
