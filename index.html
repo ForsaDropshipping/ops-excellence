@@ -734,7 +734,7 @@ function dateLabel(k){
   return d + ' ' + (MONTHS[m-1] || '') + ' ' + y;
 }
 
-var RANGE = { from: '', to: '', warn: '' };
+var RANGE = { from: '', to: '', warn: '', mode: 'full' };
 
 function updatePeriodLbl(){
   var pl = document.getElementById('periodLbl');
@@ -770,13 +770,23 @@ function rangeDefault(){
   return { from: dateStr(P.rates.min), to: dateStr(P.rates.max) };
 }
 
+function rangeByMode(mode, fullBd){
+  if (mode === 'full') return { from: dateStr(fullBd.lo), to: dateStr(fullBd.hi) };
+  if (mode === 'today') { var td = dateStr(todayNum()); return { from: td, to: td }; }
+  if (mode === '7' || mode === '30') return calLastNDays(+mode);
+  return null;
+}
+
 function rangeLoad(){
   var d = rangeDefault();
   var bd = dataBounds();
   var s = null;
-  try { s = JSON.parse(localStorage.getItem('turbo_range') || 'null'); } catch (e) { s = null; }
+  try { s = JSON.parse(localStorage.getItem('turbo_range2') || 'null'); } catch (e) { s = null; }
   var lo = bd.lo ? dateStr(bd.lo) : d.from, hi = bd.hi ? dateStr(bd.hi) : d.to;
   var ok = function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(x || ''); };
+  RANGE.mode = (s && s.mode) ? s.mode : 'full';
+  var rm = (RANGE.mode === 'custom') ? null : rangeByMode(RANGE.mode, { lo: dateNum(d.from), hi: dateNum(d.to) });
+  if (rm && rm.from && rm.to) { RANGE.from = rm.from; RANGE.to = rm.to; return; }
   if (s && ok(s.from) && ok(s.to) && (!lo || (s.from >= lo && s.to <= hi))) {
     RANGE.from = s.from; RANGE.to = s.to;
   } else {
@@ -785,7 +795,7 @@ function rangeLoad(){
 }
 
 function rangeSave(){
-  try { localStorage.setItem('turbo_range', JSON.stringify({ from: RANGE.from, to: RANGE.to })); } catch (e) {}
+  try { localStorage.setItem('turbo_range2', JSON.stringify({ from: RANGE.from, to: RANGE.to, mode: RANGE.mode || 'custom' })); } catch (e) {}
 }
 
 function rangeIsFull(){
@@ -1386,7 +1396,7 @@ function renderRangeBox(){
   chip.type = 'button';
   chip.addEventListener('click', function(){
     var d = rangeDefault();
-    RANGE.from = d.from; RANGE.to = d.to;
+    RANGE.from = d.from; RANGE.to = d.to; RANGE.mode = 'full';
     rangeSave();
     render(selected, false);
   });
@@ -1411,6 +1421,7 @@ function renderRangeBox(){
     qb.textContent = qd[0];
     qb.addEventListener('click', function(){
       RANGE.from = rr.from; RANGE.to = rr.to; RANGE.warn = '';
+      RANGE.mode = qd[1] ? String(qd[1]) : 'full';
       rangeSave(); updatePeriodLbl(); render(selected || '', false);
     });
     qrow.appendChild(qb);
@@ -1436,7 +1447,7 @@ function onRangeChange(){
   if (lo && t < lo) { t = lo; notes.push('النهاية قبل أول يوم فيه بيانات (' + dateLabel(dateNum(lo)) + ')'); }
   if (hi && t > hi) { t = hi; notes.push('النهاية بعد آخر يوم فيه بيانات (' + dateLabel(dateNum(hi)) + ')'); }
   if (f > t) { var x = f; f = t; t = x; notes.push('التاريخين كانوا مقلوبين'); }
-  RANGE.from = f; RANGE.to = t;
+  RANGE.from = f; RANGE.to = t; RANGE.mode = 'custom';
   RANGE.warn = notes.length ? ('المدى اتظبط من ' + dateLabel(dateNum(wantF)) + ' – ' + dateLabel(dateNum(wantT)) + ' لـ ' + dateLabel(dateNum(f)) + ' – ' + dateLabel(dateNum(t)) + ' — ' + notes.join(' · ')) : '';
   rangeSave();
   updatePeriodLbl();
@@ -2389,17 +2400,25 @@ function buildDatalist(){
 
 function saveUiState(){
   try {
-    localStorage.setItem('turbo_range', JSON.stringify({ from: RANGE.from, to: RANGE.to }));
-    localStorage.setItem('turbo_cap', JSON.stringify({ from: CAP.from, to: CAP.to }));
+    rangeSave();
+    localStorage.setItem('turbo_cap2', JSON.stringify({ from: CAP.from, to: CAP.to, mode: CAP.mode || 'custom' }));
     localStorage.setItem('turbo_tab', activeTab || '');
   } catch (e) {}
 }
 function restoreUiState(){
   try {
-    var c = JSON.parse(localStorage.getItem('turbo_cap') || 'null');
-    if (c && /^\d{4}-\d{2}-\d{2}$/.test(c.from || '') && /^\d{4}-\d{2}-\d{2}$/.test(c.to || '')) {
-      CAP.from = c.from; CAP.to = c.to;
+    var c = JSON.parse(localStorage.getItem('turbo_cap2') || 'null');
+    if (!c) return;
+    CAP.mode = c.mode || 'custom';
+    if (CAP.mode === 'custom') {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(c.from || '') && /^\d{4}-\d{2}-\d{2}$/.test(c.to || '')) {
+        CAP.from = c.from; CAP.to = c.to;
+      }
+      return;
     }
+    var cb = capBounds();
+    var rm = rangeByMode(CAP.mode, cb);
+    if (rm && rm.from && rm.to) { CAP.from = rm.from; CAP.to = rm.to; }
   } catch (e2) {}
 }
 
@@ -2689,7 +2708,7 @@ function warmHeavy(){
 
 
  
-var CAP = { q: '', from: '', to: '', open: {}, limit: 24 };
+var CAP = { q: '', from: '', to: '', mode: '', open: {}, limit: 24 };
 
 function capBounds(){
   var c = P && P.cap;
@@ -2771,6 +2790,7 @@ function filterCard(o){
     qb.textContent = qd[0];
     qb.addEventListener('click', function(){
       st.from = rr.from; st.to = rr.to;
+      st.mode = (qd[1] === 1) ? 'today' : (qd[1] ? String(qd[1]) : 'full');
       if (o.onChange) o.onChange();
       try { updatePeriodLbl(); } catch (eUpd) {}
     });
@@ -2780,10 +2800,10 @@ function filterCard(o){
   var rg = (o.range ? o.range() : [dateNum(st.from), dateNum(st.to)]);
   var f = rg[0], t = rg[1];
   var row2 = el('div', 'rRow dRow');
-  var fw = dateField('من', o.idFrom, dateStr(f), function(inp){ st.from = inp.value; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd2) {} });
+  var fw = dateField('من', o.idFrom, dateStr(f), function(inp){ st.from = inp.value; st.mode = 'custom'; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd2) {} });
   setFieldBounds(fw.__inp, bd);
   row2.appendChild(fw);
-  var tw = dateField('إلى', o.idTo, dateStr(t), function(inp){ st.to = inp.value; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd3) {} });
+  var tw = dateField('إلى', o.idTo, dateStr(t), function(inp){ st.to = inp.value; st.mode = 'custom'; if (o.onChange) o.onChange(); try { updatePeriodLbl(); } catch (eUpd3) {} });
   setFieldBounds(tw.__inp, bd);
   row2.appendChild(tw);
   box.appendChild(row2);
@@ -2807,7 +2827,7 @@ function renderCaptains(){
   var bd = capBounds();
   if (!CAP.from && !CAP.to) {
     var l7 = calLastNDays(7);
-    CAP.from = l7.from; CAP.to = l7.to;
+    CAP.from = l7.from; CAP.to = l7.to; CAP.mode = '7';
   }
   if (!CAP.from) CAP.from = dateStr(bd.lo);
   if (!CAP.to) CAP.to = dateStr(bd.hi);
@@ -3116,7 +3136,7 @@ window.addEventListener('popstate', function(){
 
 
 
-var TEAM = { from: '', to: '', q: '', data: null };
+var TEAM = { from: '', to: '', mode: '', q: '', data: null };
 var TEAMTOK = '';
 var TEAMWAIT = false;
 var TEAMLOAD = false;
@@ -3224,7 +3244,7 @@ function renderTeam(){
   }
   var bd = teamBounds();
   if (bd.lo) {
-    if (!TEAM.from && !TEAM.to) { var l7 = calLastNDays(7); TEAM.from = l7.from; TEAM.to = l7.to; }
+    if (!TEAM.from && !TEAM.to) { var l7 = calLastNDays(7); TEAM.from = l7.from; TEAM.to = l7.to; TEAM.mode = '7'; }
     if (!TEAM.from) TEAM.from = dateStr(bd.lo);
     if (!TEAM.to) TEAM.to = dateStr(bd.hi);
     box.appendChild(filterCard({
