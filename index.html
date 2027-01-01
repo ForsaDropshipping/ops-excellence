@@ -578,6 +578,33 @@ var DEAD_BRANCH_LOW = {};
 for (var _db in DEAD_BRANCH) { if (DEAD_BRANCH.hasOwnProperty(_db)) DEAD_BRANCH_LOW[_db.toLowerCase()] = 1; }
 
  
+/* قرار رامي (١ يناير ٢٠٢٧): الخمسة دول مستبعدين بالاسم، مش بقاعدة على اللغة. أي فرع تاني — عربي أو انجليزي — يظهر عادي. */
+var EXCLUDED_BRANCHES = [
+  'Cairo Bulky',
+  'Alex Bulky',
+  'Giza LastMile Hub',
+  'Abis Lastmile Hub',
+  'وسط البلد Old'
+];
+/* صفوف في تاب الاستثناءات مش فروع (قيم تالفة / أسماء مؤقتة) — متشيلش بالاسم زي الخمسة اللي فوق. */
+var NON_BRANCH_ROWS = ['#REF!', 'p.p.p.p.', 'StoX', 'turbo international'];
+
+/* مطابقة مرنة: مسافات، حروف كبيرة/صغيرة، ألف/يا/ة والعلامات المخفية — من غير مطابقة جزئية. */
+function exKey(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u200B-\u200F\u202A-\u202E\uFEFF]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+var EXCL_KEYS = {};
+EXCLUDED_BRANCHES.concat(NON_BRANCH_ROWS).forEach(function(n){ EXCL_KEYS[exKey(n)] = 1; });
+for (var _dk in DEAD_BRANCH) { if (DEAD_BRANCH.hasOwnProperty(_dk)) EXCL_KEYS[exKey(_dk)] = 1; }
+
 function branchExcluded(n){
   var s = String(n || '').replace(/\s+/g, ' ').trim();
   if (!s) return false;
@@ -588,7 +615,7 @@ function branchExcluded(n){
   if (s === 'الدولي' || s === 'الطيار السريع') return true;
   if (DEAD_BRANCH[s]) return true;
   if (DEAD_BRANCH_LOW[low]) return true;
-  if (!/[\u0600-\u06FF]/.test(s)) return true;    
+  if (EXCL_KEYS[exKey(s)]) return true;
   return false;
 }
 
