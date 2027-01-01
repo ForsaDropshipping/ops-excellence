@@ -2794,6 +2794,7 @@ function renderCaptains(){
   if (!CAP.from) CAP.from = dateStr(bd.lo);
   if (!CAP.to) CAP.to = dateStr(bd.hi);
   var rg = capRange(), f = rg[0], t = rg[1];
+  try { updatePeriodLbl(); } catch (eUpd4) {}
 
   var head = el('div', 'capHead');
   head.appendChild(el('div', 'name', 'أداء الكباتن'));
