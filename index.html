@@ -5288,6 +5288,8 @@ else { turboLoading(true); try { applyTab(); } catch (e5) {} }
   }
 
   function sweep() {
+    /* زراير التصدير القديمة اتشالت: التصدير كله من زرار الهيرو */
+    return;
     try { addTo(document.getElementById('paneCap'), 'أداء الكباتن'); } catch (e) {}
     try {
       var out = document.getElementById('out');
@@ -5704,13 +5706,14 @@ function filters(searchHtml){
   var months = DATA.range.months;
   var noteRange = (DATA.range.whole || !months.length) ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
   return '<div class="filters">' +
+    (searchHtml||'') +
     '<div class="seg">' + segs + '</div>' +
     '<div class="range">' +
       '<span class="lbl">من</span>' +
       '<label class="dfield"><span class="dval" id="f-from-v">' + dm(S.from) + '</span><input class="dt" type="date" id="f-from" value="' + S.from + '" min="' + RAW.period.from + '" max="' + TODAY_ISO + '"></label>' +
       '<span class="lbl">إلى</span>' +
       '<label class="dfield"><span class="dval" id="f-to-v">' + dm(S.to) + '</span><input class="dt" type="date" id="f-to" value="' + S.to + '" min="' + RAW.period.from + '" max="' + TODAY_ISO + '"></label>' +
-    '</div>' + (searchHtml||'') +
+    '</div>' +
   '</div>' + noteRange;
 }
 function screenA(d){
