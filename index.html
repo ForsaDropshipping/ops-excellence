@@ -3654,17 +3654,23 @@ function updateTabHero(){
             + '#app table.cmpTable tbody tr.row:nth-child(even) td{background:#fcfbff}'
             + '}'
             + '@media(max-width:820px){'
-            + '#app table.cmpTable thead{display:none}'
-            + '#app table.cmpTable,#app table.cmpTable tbody{display:block;width:100%}'
-            + '#app table.cmpTable tr.row{display:block;padding:9px 12px;border-bottom:1px solid #EDE7FB}'
-            + '#app table.cmpTable tr.row:nth-child(even){background:#FBFAFE}'
-            + '#app table.cmpTable td{border:0!important;padding:2px 0!important;background:none!important}'
-            + '#app table.cmpTable td:after{content:none!important}'
-            + '#app table.cmpTable td.cmpName{display:block!important;padding:0 0 6px!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'
-            + '#app table.cmpTable td.cnt{display:grid!important;grid-template-columns:1fr auto!important;align-items:baseline!important;gap:10px!important;font-size:12px!important;white-space:nowrap!important;padding:2px 0!important}'
-            + '#app table.cmpTable td.cnt .cl{display:block!important;grid-column:1!important;text-align:right!important;color:#8B8598!important;font-size:10.5px!important;font-weight:600!important}'
-            + '#app table.cmpTable td.cnt .cv{display:block!important;grid-column:2!important;text-align:left!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;color:#141433!important}'
-            + '#app table.cmpTable td,#app table.cmpTable td:nth-child(5),#app table.cmpTable td:nth-child(6),#app table.cmpTable td.cnt,#app table.cmpTable td.cnt span{color:#141433!important}'
+            + '#app table.cmpTable{display:table!important;width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}'
+            + '#app table.cmpTable colgroup{display:table-column-group!important}'
+            + '#app table.cmpTable colgroup col:nth-child(1){width:36%!important}'
+            + '#app table.cmpTable colgroup col:nth-child(n+2){width:12.8%!important}'
+            + '#app table.cmpTable thead{display:table-header-group!important}'
+            + '#app table.cmpTable thead tr{display:table-row!important;padding:0!important;border:0!important;background:none!important}'
+            + '#app table.cmpTable td:after,#app table.cmpTable th:after{content:none!important}'
+            + '#app table.cmpTable tbody{display:table-row-group!important}'
+            + '#app table.cmpTable tr.row{display:table-row!important;padding:0!important;border:0!important;background:none!important}'
+            + '#app table.cmpTable tr.row:nth-child(even) td{background:#FBFAFE}'
+            + '#app table.cmpTable th{display:table-cell!important;font-size:7.5px!important;line-height:1.25!important;font-weight:700!important;color:#8B8598!important;padding:6px 2px!important;white-space:normal!important;text-align:center!important;border-bottom:1px solid #E7E4F3!important;background:#faf9fe!important}'
+            + '#app table.cmpTable th:first-child{text-align:right!important;padding-inline-start:4px!important}'
+            + '#app table.cmpTable td{display:table-cell!important;border:0!important;border-bottom:1px solid #EDE7FB!important;background:none!important;padding:7px 2px!important;font-size:10.5px!important;white-space:nowrap!important;text-align:center!important;font-variant-numeric:tabular-nums!important;color:#141433!important}'
+            + '#app table.cmpTable td.cmpName{text-align:right!important;padding-inline-start:4px!important;font-weight:700!important;overflow:hidden!important}'
+            + '#app table.cmpTable td.cmpName .type{font-size:10.5px!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#141433!important}'
+            + '#app table.cmpTable .cl{display:none!important}'
+            + '#app table.cmpTable .cv{display:inline!important;font-weight:800!important;color:#141433!important}'
             + '}';
           sh.appendChild(st2);
         }
@@ -5688,7 +5694,7 @@ function buildData(from, to) {
   const labelRows = labels.reduce(function (s, x) { return s + (x.l === "بدون تصنيف" ? 0 : x.c); }, 0);
 
   /* ---- مقارنة أفراد الفريق: أعداد من نفس الداتا، مستبعد منها زياد جمال ---- */
-  const CMP_EXCLUDE = ['زياد جمال'];
+  const CMP_EXCLUDE = ['زياد جمال', 'عبد المعز ياسر حسين'];
   const CMP_DEFS = [
     { lbl: 'تاسكات تحقيق', set: GRP['تحقيق'] },
     { lbl: 'شكاوى من كابتن', set: GRP['شكوى كابتن'].filter(function (x) { return norm(x) !== norm('مراقبة المرتجع علي الراسل'); }) },
@@ -5886,7 +5892,7 @@ function compareCard(d){
   const heads = d.compareHeads || [];
   const th = heads.map(function (h) { return '<th class="n">' + h + '</th>'; }).join('');
   const body = rows.map(function (r) {
-    const tds = r.cells.map(function (v, i) { return '<td class="cnt num" data-label="' + (heads[i] || '') + '"><span class="cl">' + (heads[i] || '') + '</span><span class="cv">' + AR(v) + '</span></td>'; }).join('');
+    const tds = r.cells.map(function (v, i) { return '<td class="cnt num" data-label="' + (heads[i] || '') + '"><span class="cv">' + AR(v) + '</span></td>'; }).join('');
     return '<tr class="row"><td class="cmpName"><div class="type">' + r.name + '</div></td>' + tds + '</tr>';
   }).join('');
   return '<style>@media(min-width:821px){#app table.cmpTable .cl{display:none!important}}</style><div class="card strip">' +
