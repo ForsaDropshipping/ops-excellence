@@ -682,7 +682,7 @@ window.uniHeroLayout = uniHeroLayout;
       var tr = el('tr', 'muted-row');
       tr.appendChild(el('td', 'metric', '<span class="rail"></span>' + (LABEL_FIX[w.k] || w.k)));
       tr.appendChild(el('td', 'branch', (w.who && w.who.length) ? w.who[0] : '—'));
-      tr.appendChild(el('td', 'val', val(w.k, w.v) + ' <span class="wtag">الشهر كامل</span>'));
+      tr.appendChild(el('td', 'val', val(w.k, w.v)));
       tb.appendChild(tr);
     });
     tbl.appendChild(tb);
@@ -6054,7 +6054,8 @@ function compareCard(d){
     const tds = r.cells.map(function (v, i) { return '<td class="cnt num" data-label="' + (heads[i] || '') + '"><span class="cv">' + AR(v) + '</span></td>'; }).join('');
     return '<tr class="row"><td class="cmpName"><div class="type">' + r.name + '</div></td>' + tds + '</tr>';
   }).join('');
-  return '<style>@media(min-width:821px){#app table.cmpTable .cl{display:none!important}}</style><div class="card strip">' +
+  return '<style>@media(min-width:821px){#app table.cmpTable .cl{display:none!important}}' +
+    '#app table.cmpTable td.cmpName .type{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}</style><div class="card strip">' +
     '<div class="card-h"><h2>مقارنة أفراد الفريق</h2><span class="tag">' + AR(heads.length) + ' تصنيفات</span></div>' +
     '<table class="cmpTable"><colgroup><col><col style="width:104px"><col style="width:104px"><col style="width:96px"><col style="width:88px"><col style="width:120px"></colgroup>' +
     '<thead><tr><th>الفرد</th>' + th + '</tr></thead><tbody>' + body + '</tbody></table>' +
