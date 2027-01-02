@@ -1637,7 +1637,10 @@ function updatePeriodLbl(){
     return;
   }
   if (rangeIsFull() || !RANGE.from || !RANGE.to) {
-    pl.textContent = 'الفترة: ' + (P.period || '');
+    var pb2 = periodBounds();
+    pl.textContent = (pb2.lo && pb2.hi)
+      ? ('الفترة: ' + dateLabel(pb2.lo) + ' – ' + dateLabel(pb2.hi))
+      : ('الفترة: ' + (P.period || ''));
     return;
   }
   var f = dateNum(RANGE.from), t = dateNum(RANGE.to);
@@ -1647,7 +1650,8 @@ function updatePeriodLbl(){
 
 function rangeDefault(){
   if (!P.rates || !P.rates.ok) return { from: '', to: '' };
-  return { from: dateStr(P.rates.min), to: dateStr(P.rates.max) };
+  var b = periodBounds();
+  return { from: dateStr(b.lo || P.rates.min), to: dateStr(b.hi || P.rates.max) };
 }
 
 function rangeByMode(mode, fullBd){
@@ -1864,9 +1868,34 @@ function fmtUpdated(iso){
   return 'آخر تحديث للبيانات: ' + label;
 }
 
+/* آخر يوم سابق فيه بيانات فعلية (مش النهاردة) — لكل تاب على حدة */
+function daysSetRates(){
+  var st = {}, rows = (P && P.rates && P.rates.rows) || [], i;
+  for (i = 0; i < rows.length; i++) if (rows[i] && rows[i][1]) st[rows[i][1]] = 1;
+  if (F) {
+    ['b', 'c', 'ex'].forEach(function(k){
+      var x = F[k];
+      if (x && x.ok && x.rows) for (var j = 0; j < x.rows.length; j++) { var r = x.rows[j]; if (r && r[1]) st[r[1]] = 1; }
+    });
+  }
+  return st;
+}
+function daysSetCap(){
+  var st = {}, d = (P && P.cap && P.cap.data) || {}, n, i;
+  for (n in d) { var rs = (d[n] && d[n].rows) || []; for (i = 0; i < rs.length; i++) if (rs[i] && rs[i][0]) st[rs[i][0]] = 1; }
+  return st;
+}
+function lastPrevDay(st, fallback){
+  var lim = yesterdayNum(), best = 0, k;
+  for (k in st) { var d = +k; if (d && d <= lim && d > best) best = d; }
+  return best || fallback || 0;
+}
+
 function periodBounds(){
-  if (P && P.rates && P.rates.ok && P.rates.min && P.rates.max) return { lo: P.rates.min, hi: P.rates.max };
-  return dataBounds();
+  var b = (P && P.rates && P.rates.ok && P.rates.min && P.rates.max) ? { lo: P.rates.min, hi: P.rates.max } : dataBounds();
+  var lp = lastPrevDay(daysSetRates(), b.hi);
+  if (lp && b.hi && lp < b.hi) b.hi = lp;
+  return b;
 }
 function setUpdatedLbl(){
   var el2 = document.getElementById('updatedLbl');
@@ -1892,6 +1921,8 @@ function dataBounds(){
     });
   }
   if (!lo) { var d = rangeDefault(); lo = dateNum(d.from); hi = dateNum(d.to); }
+  var lp = lastPrevDay(daysSetRates(), hi);
+  if (lp && hi && lp < hi) hi = lp;
   return { lo: lo, hi: hi };
 }
 
@@ -3437,7 +3468,8 @@ function updateTabHero(){
   var title = 'أداء الفروع', sub = '', who = 'فريق العمليات';
   if (activeTab === 'captains') {
     var c = (P && P.cap) || null;
-    var per = (c && c.min && c.max) ? tabHeroPeriod(c.min, c.max) : '';
+    var cbd2 = capBounds();
+    var per = (cbd2.lo && cbd2.hi) ? tabHeroPeriod(cbd2.lo, cbd2.hi) : '';
     var n = (c && c.names) ? c.names.length : null;
     title = 'أداء الكباتن';
     sub = (per ? per + ' · ' : '') + (n == null ? '—' : '<b>' + tabHeroAr(n) + ' كابتن</b>');
@@ -3461,7 +3493,7 @@ function updateTabHero(){
     }
     if (!sub) sub = '';
   } else {
-    var lo = P && P.rates && P.rates.min, hi = P && P.rates && P.rates.max;
+    var bb = periodBounds(), lo = bb.lo, hi = bb.hi;
     var p2 = (lo && hi) ? tabHeroPeriod(lo, hi) : '';
     var cnt = null;
     try { cnt = dataNames().length; } catch (eDN) {}
@@ -3665,7 +3697,8 @@ var CAP = { q: '', from: '', to: '', mode: '', open: {}, limit: 24 };
 function capBounds(){
   var c = P && P.cap;
   if (!c || !c.ok) return { lo: 0, hi: 0 };
-  return { lo: c.min, hi: c.max };
+  var lp = lastPrevDay(daysSetCap(), c.max);
+  return { lo: c.min, hi: (lp && lp < c.max) ? lp : c.max };
 }
 function capFineMap(){
   var m = {};
@@ -4272,10 +4305,15 @@ var TEAMWAIT = false;
 var TEAMLOAD = false;
 
 function teamBounds(){
-  var d = rangeDefault();
-  var lo = dateNum(d.from), hi = dateNum(d.to);
-  if (!lo || !hi) { var b = dataBounds(); lo = b.lo; hi = b.hi; }
-  return { lo: lo || 0, hi: hi || 0 };
+  var td = TEAM && TEAM.data;
+  if (td && td.period && td.period.from && td.period.to) {
+    var tlo = dateNum(td.period.from), thi = dateNum(td.period.to);
+    var tlim = yesterdayNum();
+    if (thi && thi > tlim) thi = tlim;
+    if (tlo && thi) return { lo: tlo, hi: thi };
+  }
+  var b = dataBounds();
+  return { lo: b.lo || 0, hi: b.hi || 0 };
 }
 function teamRange(){
   var bd = teamBounds();
