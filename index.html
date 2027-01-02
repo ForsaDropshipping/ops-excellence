@@ -1225,6 +1225,73 @@ body.dashWide .dash .card{border-radius:10px}
   #ptrInd.spin .ptrIc{animation:spin .85s linear infinite}
   #refreshBtn.busy{color:transparent;border-color:var(--line);position:relative;padding-left:1px}
   #refreshBtn.busy::after{content:'';position:absolute;top:50%;left:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border:2px solid #cbb8ff;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
+<style id="uniCss">
+/* ===== phase 1: one hero band, one tab strip, one font ===== */
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 800;font-display:swap;src:url(team-font-1.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'Noto Sans Arabic';font-style:normal;font-weight:400 800;font-display:swap;src:url(team-font-2.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+html,body,input,button,select,textarea{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+
+/* hero band */
+.hero{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px;position:static!important;
+  height:auto!important;max-width:none!important;margin:0!important;padding:14px 18px 18px!important;
+  border:0!important;border-radius:0 0 16px 16px!important;color:#fff;overflow:visible!important;
+  background:linear-gradient(135deg,#0f1a4b 0%,#2a1a6e 55%,#6d28d9 100%)!important;
+  box-shadow:0 4px 14px rgba(15,26,75,.18)!important}
+.hero .brand,.hero .h1logo{display:none!important}
+.hero .brandBox{display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0}
+.hero .oeMark{width:26px;height:26px;border-radius:8px;background:linear-gradient(150deg,#4c1d95,#7c3aed);color:#fff;
+  font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.3px;flex:0 0 auto}
+.hero .oeTxt b{display:block;font-size:14px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap}
+.hero .oeSub{display:block;font-size:10.5px;color:rgba(255,255,255,.75);line-height:1.2;white-space:nowrap}
+.hero .meta{margin-inline-start:auto!important;margin-top:0!important;display:flex;align-items:center;gap:8px;
+  font-size:10.5px;color:rgba(255,255,255,.72)!important;white-space:nowrap;flex:0 1 auto;min-width:0}
+.hero .meta #updatedLbl{overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.hero .meta .builtRow{display:flex;align-items:center;gap:8px}
+.hero #periodLbl,.hero #builtLbl{display:none!important}
+.hero .hRefresh{height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid rgba(255,255,255,.42);
+  border-radius:8px;font-size:12px;font-weight:700;color:#fff!important;text-decoration:none;background:rgba(255,255,255,.14);white-space:nowrap}
+.hero #exportBtn{height:30px;padding:0 12px;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;
+  font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,.42);display:inline-flex;align-items:center;gap:4px}
+.hero .meta{order:0}
+.heroTitleRow{order:1;flex:1 1 100%;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;min-width:0}
+.heroTitleRow h1{margin:0;font-size:20px;font-weight:800;color:#fff;line-height:1.3}
+.heroSummary{font-size:12px;font-weight:600;color:rgba(255,255,255,.84);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heroSummary b{color:#fff;font-weight:800}
+.heroPill{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);color:#EDE7FB;margin-inline-start:auto;white-space:nowrap}
+.heroPill[hidden]{display:none}
+
+/* one tab strip */
+nav.tabs{position:sticky!important;top:0!important;z-index:40!important;display:flex!important;gap:6px!important;
+  width:auto!important;max-width:none!important;margin:0!important;padding:7px 12px 8px!important;height:44px!important;
+  background:#fff!important;border:0!important;border-bottom:1px solid #e7e4f3!important;border-radius:0!important;
+  box-shadow:0 3px 10px rgba(20,20,51,.05)!important;overflow:visible!important;box-sizing:border-box}
+nav.tabs button{flex:1 1 0!important;height:34px!important;min-width:0;border-radius:10px!important;
+  font-size:12.5px!important;font-weight:800!important;text-align:center;padding:0 6px!important;
+  background:#fff!important;border:1px solid #e7e4f3!important;color:#5c5c78!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.tabs button.on{background:#6d28d9!important;border-color:#6d28d9!important;color:#fff!important;
+  box-shadow:0 6px 16px rgba(109,40,217,.22)!important}
+@media (max-width:820px){
+  .hero{padding:10px 12px 14px!important;gap:8px}
+  .hero .meta #updatedLbl{display:none!important}
+  .hero .meta{gap:6px}
+  .heroTitleRow h1{font-size:18px}
+  .heroSummary{font-size:11.5px}
+  nav.tabs button{height:40px!important;font-size:12px!important}
+}
+/* captains headline strip (replaces the old duplicate header card) */
+#paneCap .kpis{margin:0 0 12px}
+#paneCap .kpiCap{margin:0 0 6px;display:flex;align-items:baseline;gap:8px}
+#paneCap .kpiCap b{font-size:12.5px;font-weight:800;color:#141433}
+#paneCap .kpiCap span{font-size:10.5px;color:#6b6980}
+#paneCap .krow{display:flex;gap:10px;flex-wrap:wrap}
+#paneCap .krow .kpi{flex:1 1 0;min-width:0;background:#fff;border:1px solid #e7e4f3;border-radius:14px;
+  padding:12px 14px;box-shadow:0 2px 10px rgba(15,26,75,.05)}
+#paneCap .krow .kpi .k{font-size:11.5px;color:#6b6980;font-weight:600}
+#paneCap .krow .kpi .v{font-size:19px;font-weight:800;color:#141433;margin-top:3px;line-height:1.2}
+#paneCap .krow .kpi .v small{display:block;font-size:10.5px;font-weight:600;color:#8b8aa0;margin-top:2px}
+@media (max-width:820px){ #paneCap .krow .kpi{flex:1 1 calc(50% - 5px)} }
 </style>
 </head>
 <body>
@@ -1240,6 +1307,7 @@ body.dashWide .dash .card{border-radius:10px}
     <span id="updatedLbl"></span>
     <span class="builtRow"><span id="builtLbl"></span><a class="hRefresh" id="refreshBtn" href="#" target="_top" rel="nofollow">↻ تحديث</a></span>
   </div>
+  <div class="heroTitleRow"><h1 id="heroTitle">أداء الفروع</h1><span id="heroSummary" class="heroSummary"></span><span id="heroPill" class="heroPill" hidden>مفلتر بالمدى</span></div>
 </div>
 
 <nav class="tabs" id="tabBar">
@@ -1249,7 +1317,6 @@ body.dashWide .dash .card{border-radius:10px}
 </nav>
 
 <main>
-  <div id="tabHero" hidden></div>
   <section class="picker" id="pickerSec">
     <div class="pick" id="branchPick">
       <button class="pick-f" id="branchPickBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -3451,7 +3518,9 @@ function tabLabel(id){
   return 'أداء الفروع';
 }
 
-function tabHeroAr(s){ return String(s == null ? '' : s).replace(/[0-9]/g, function(d){ return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[d]; }); }
+function tabHeroAr(s){ return String(s == null ? '' : s); }
+function numW(n){ var v = Number(n); if (!isFinite(v)) return String(n == null ? '' : n); return v.toLocaleString('en-US'); }
+function arDigitsToWestern(s){ return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); }); }
 function tabHeroPeriod(lo, hi){
   var m1 = Math.floor(lo / 100), m2 = Math.floor(hi / 100);
   if (!m1 || !m2) return '';
@@ -3463,8 +3532,7 @@ function tabHeroPeriod(lo, hi){
 /* الشريط البنفسجي: مكوّن واحد بيتنقل بين التلات تابات، والمحتوى والأرقام كلها من نفس
    البايلود اللي التاب بيرسم منه. تاب الفريق بياخد العنوان والمدى من هيدره نفسه. */
 function updateTabHero(){
-  var box = document.getElementById('tabHero');
-  if (!box) return;
+  if (!document.getElementById('heroTitle')) return;
   var title = 'أداء الفروع', sub = '', who = 'فريق العمليات';
   if (activeTab === 'captains') {
     var c = (P && P.cap) || null;
@@ -3472,7 +3540,7 @@ function updateTabHero(){
     var per = (cbd2.lo && cbd2.hi) ? tabHeroPeriod(cbd2.lo, cbd2.hi) : '';
     var n = (c && c.names) ? c.names.length : null;
     title = 'أداء الكباتن';
-    sub = (per ? per + ' · ' : '') + (n == null ? '—' : '<b>' + tabHeroAr(n) + ' كابتن</b>');
+    sub = (per ? per + ' · ' : '') + (n == null ? '—' : '<b>' + numW(n) + ' كابتن</b>');
   } else if (activeTab === 'team') {
     title = 'أداء فريق العمل';
     var pane = document.getElementById('paneTeam');
@@ -3488,8 +3556,8 @@ function updateTabHero(){
       } catch (eHH) {}
       var h1 = sh.querySelector('#app header h1');
       var sb = sh.querySelector('#app header .sub');
-      if (h1 && String(h1.textContent || '').trim()) title = String(h1.textContent).trim();
-      if (sb && String(sb.textContent || '').trim()) sub = sb.innerHTML;
+      if (h1 && String(h1.textContent || '').trim()) title = arDigitsToWestern(String(h1.textContent).trim());
+      if (sb && String(sb.textContent || '').trim()) sub = arDigitsToWestern(sb.textContent);
     }
     if (!sub) sub = '';
   } else {
@@ -3497,11 +3565,18 @@ function updateTabHero(){
     var p2 = (lo && hi) ? tabHeroPeriod(lo, hi) : '';
     var cnt = null;
     try { cnt = dataNames().length; } catch (eDN) {}
-    sub = (p2 ? p2 + ' · ' : '') + (cnt == null ? '—' : '<b>' + tabHeroAr(cnt) + ' فرع</b>');
+    sub = (p2 ? p2 + ' · ' : '') + (cnt == null ? '—' : '<b>' + numW(cnt) + ' فرع</b>');
   }
-  box.innerHTML = '<div class="brand"><span class="pill">تربو · عمليات الفروع</span><span class="who">' + who + '</span></div>' +
-    '<h1>' + title + '</h1><div class="sub">' + sub + '</div>';
-  box.hidden = false;
+  var tEl = document.getElementById('heroTitle'), sEl = document.getElementById('heroSummary'), pEl = document.getElementById('heroPill');
+  if (!tEl) return;
+  tEl.textContent = title;
+  if (sEl) sEl.innerHTML = sub;
+  if (pEl) { try { pEl.hidden = !heroIsFiltered(); } catch (eP) { pEl.hidden = true; } }
+}
+function heroIsFiltered(){
+  if (activeTab === 'captains') { var b = capBounds(); return !(CAP.from === dateStr(b.lo) && CAP.to === dateStr(b.hi)); }
+  if (activeTab === 'team') { var t = teamBounds(); return !(TEAM.from === dateStr(t.lo) && TEAM.to === dateStr(t.hi)); }
+  return !rangeIsFull();
 }
 
 function applyTab(){
@@ -3889,11 +3964,22 @@ function renderCaptains(){
   var rg = capRange(), f = rg[0], t = rg[1];
   try { updatePeriodLbl(); } catch (eUpd4) {}
 
-  var head = el('div', 'capHead');
-  head.appendChild(el('div', 'name', 'أداء الكباتن'));
   var tAch = capPct((c.totals.del || 0) + (c.totals.rp || 0) + (c.totals.rs || 0), c.totals.rows || 0);
-  head.appendChild(el('div', 'count', c.names.length + ' كابتن · ' + c.totals.rows.toLocaleString('en-US') + ' شحنة · تحقيق الفريق ' + fmtPct2(tAch) + (c.skippedNull ? (' · استبعدنا ' + c.skippedNull + ' صف باسم "null"') : '')));
-  box.appendChild(head);
+  var kg = el('div', 'kpis');
+  var krow = el('div', 'krow');
+  [['كباتن', numW(c.names.length), 'كابتن في الشيت'],
+   ['شحنات', numW(c.totals.rows), 'شحنة في الشيت'],
+   ['تحقيق الفريق', fmtPct2(tAch), 'من الشحنات'],
+   ['صفوف مستبعدة', numW(c.skippedNull || 0), 'باسم "null"']].forEach(function(t){
+    var k = el('div', 'kpi');
+    k.appendChild(el('div', 'k', t[0]));
+    var v = el('div', 'v', t[1]);
+    var sm = document.createElement('small'); sm.textContent = t[2]; v.appendChild(sm);
+    k.appendChild(v);
+    krow.appendChild(k);
+  });
+  kg.appendChild(krow);
+  box.appendChild(kg);
 
   box.appendChild(filterCard({
     st: CAP, bd: bd, idQ: 'capQ', idFrom: 'capFrom', idTo: 'capTo',
