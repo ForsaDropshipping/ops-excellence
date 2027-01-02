@@ -1,6 +1,825 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<style id="dashCss">
+/* ===== Direction A — «لوحة القيادة» (spec 3.1–4) ===== */
+body.dashWide{--ink:#141433;--muted:#5c5c78;--faint:#6b6980;--line:#e7e4f3;--bg:#f4f3fa;
+  --brand:#4c1d95;--brand2:#6d28d9;--lilac:#f1ecfe;--ok:#0b7a48;--bad:#b01f3c;--warn:#8a4a06;
+  background:#f4f3fa}
+body.dashWide .hero{display:flex;align-items:center;gap:10px;height:56px;padding:0 18px;background:#fff;
+  border-bottom:1px solid #e7e4f3;position:sticky;top:0;z-index:30;border-radius:0;box-shadow:none}
+body.dashWide .hero .h1logo,body.dashWide .hero .brand{display:none}
+body.dashWide .brandBox{display:flex;align-items:center;gap:9px}
+body.dashWide .oeMark{width:26px;height:26px;border-radius:8px;background:linear-gradient(150deg,#4c1d95,#7c3aed);
+  color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:.3px}
+body.dashWide .oeTxt b{display:block;font-size:14px;font-weight:800;color:#141433;line-height:1.15}
+body.dashWide .oeSub{display:block;font-size:10.5px;color:#6b6980;line-height:1.2}
+body.dashWide .hero .tabs{position:static;display:flex;flex-wrap:nowrap;gap:2px;margin-inline-start:6px;padding:0;background:none;
+  border:0;box-shadow:none;max-width:none;height:auto;width:auto}
+body.dashWide .hero .tabs button{font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:8px;
+  color:#5c5c78;background:none;border:0;height:auto;white-space:nowrap;flex:0 0 auto}
+body.dashWide .hero .tabs button.on,body.dashWide .hero .tabs button.active,
+body.dashWide .hero .tabs button[aria-selected="true"]{background:#f1ecfe;color:#4c1d95}
+body.dashWide .hero{flex-wrap:nowrap;overflow:hidden}
+body.dashWide .hero .meta{margin-inline-start:auto;display:flex;align-items:center;gap:8px;
+  font-size:10.5px;color:#6b6980;margin-top:0;white-space:nowrap;flex:0 1 auto;min-width:0}
+body.dashWide .hero .meta>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dashWide .hero .meta .builtRow{display:flex;align-items:center;gap:8px}
+body.dashWide #periodLbl{display:none}
+body.dashWide .hRefresh{height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #e7e4f3;
+  border-radius:8px;font-size:12px;font-weight:700;color:#4c1d95;text-decoration:none;background:#fff}
+body.dashWide #exportBtn{height:30px;padding:0 12px;border-radius:8px;background:#4c1d95;color:#fff;
+  font-size:12px;font-weight:700;border:0;display:inline-flex;align-items:center;gap:4px}
+body.dashWide #exportBtn:after{content:"▾";font-size:10px}
+body.dashWide #copyBtn{height:30px;padding:0 10px;border-radius:8px;background:#fff;border:1px solid #e7e4f3;
+  color:#4c1d95;font-size:11.5px;font-weight:700}
+body.dashWide #exportMenu{position:fixed;top:52px;right:18px;left:auto;z-index:40;background:#fff;
+  border:1px solid #e7e4f3;border-radius:10px;box-shadow:0 10px 24px rgba(20,20,51,.12);padding:5px;min-width:190px}
+body.dashWide #exportMenu button{display:block;width:100%;text-align:right;padding:8px 10px;border:0;background:none;
+  font-size:12px;color:#141433;border-radius:7px}
+body.dashWide #exportMenu button:hover{background:#f4f2fb}
+body.dashWide #pickerSec,body.dashWide #toolbar,body.dashWide .expBtns,body.dashWide .exp{display:none!important}
+body.dashWide>footer,body.dashWide main>footer,body.dashWide footer#pageFoot{display:none!important}
+body.dashWide main{max-width:none;padding:0 18px 22px;margin:0 auto}
+body.dashWide .dash #rangeBox{display:none!important}
+body.dashWide .dash .kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 12px}
+body.dashWide .dash .kpiGroup{min-width:0}
+body.dashWide .dash .kpiCap{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:0 2px}
+body.dashWide .dash .kpiCap b{font-size:12px;font-weight:800;color:#141433}
+body.dashWide .dash .kpiCap span{font-size:10.5px;color:#6b6980}
+body.dashWide .dash .kpiRow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.dash .wtag{display:inline-block;font-size:9.5px;font-weight:700;color:#7a5a12;background:#fff4d6;border-radius:5px;padding:1px 5px;margin-inline-start:6px;vertical-align:1px}
+.dash .wholeCard{margin-top:12px}
+body.dashWide .dash .backBtn{height:30px;padding:0 14px;border-radius:8px;border:1px solid #d9d3ee;background:#fff;color:#4c1d95;font:700 12px/1 inherit;cursor:pointer;margin-inline-end:10px}
+.dash .strip.warn{background:#fff8e6;border:1px solid #f2d9a0;color:#7a5a12;font-size:12px;line-height:1.6;border-radius:10px;padding:9px 12px;margin:0 0 12px}
+.dash .exclNote{font-size:11px;color:#6b6980;line-height:1.7;padding:10px 2px 0}
+.dash td.metric .rank{display:inline-block;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:4px;background:#f1ecfe;color:#4c1d95;font-size:10px;font-weight:800;margin-inline-end:6px}
+body.dashWide .dash .branchHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+body.dashWide .dash .blk{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+body.dashWide .dash .blk td{padding:9px 12px;border-bottom:1px solid #f2effc;font-size:12.5px}
+body.dashWide .dash .blk td.k{font-weight:700;color:#141433}
+body.dashWide .dash .blk td.v{font-weight:800;text-align:left;white-space:nowrap;color:#141433}
+body.dashWide .dash .blk td.v span.v,body.dashWide .dash .blk td.v span.pct{color:#141433!important;font-weight:800}
+body.dashWide .dash .blk td.k .rail{display:inline-block;width:3px;height:13px;border-radius:2px;margin-inline-end:7px;vertical-align:-2px}
+body.dashWide .dash .blk td.k .rail.rd{background:#e11d48}
+body.dashWide .dash .blk td.k .rail.gn{background:#0b7a48}
+body.dashWide .dash .blk tr:last-child td{border-bottom:0}
+body.dashWide .dash .card{border-radius:10px}
+
+
+/* filter bar */
+.dash .bar{display:flex;align-items:center;gap:9px;height:46px;padding:0;background:#fff;
+  border-bottom:1px solid #e7e4f3;position:sticky;top:56px;z-index:29;margin:0 -18px 12px;padding-inline:18px}
+.dash .bar .fld{height:30px;display:inline-flex;align-items:center;gap:7px;border:1px solid #e7e4f3;
+  background:#fbfaff;border-radius:8px;padding:0 10px;font-size:12px;white-space:nowrap;position:relative}
+.dash .bar .bfield{min-width:196px;flex:0 0 auto}
+.dash .bar .bfield input{border:0;background:none;outline:none;font:inherit;color:#141433;width:100%;min-width:120px}
+.dash .bar .bfield .clr{border:0;background:none;color:#6b6980;font-size:12px;cursor:pointer;padding:0 2px;line-height:1}
+.dash .bar .seg{height:30px;display:inline-flex;align-items:center;background:#f4f2fb;border-radius:8px;padding:2px;gap:2px}
+.dash .bar .seg button{height:26px;padding:0 10px;font-size:11.5px;font-weight:700;border:0;border-radius:6px;
+  background:none;color:#5c5c78;cursor:pointer;white-space:nowrap}
+.dash .bar .seg button.on{background:#fff;color:#4c1d95;box-shadow:0 1px 2px rgba(20,20,51,.10)}
+.dash .bar .dfield input{border:0;background:none;outline:none;font:inherit;font-size:12px;color:#141433;width:104px}
+.dash .bar .btn{height:30px;padding:0 12px;border:1px solid #e7e4f3;border-radius:8px;background:#fff;
+  font-size:12px;font-weight:700;color:#5c5c78;cursor:pointer}
+.dash .bar .bHint{margin-inline-start:auto;font-size:10.5px;color:#6b6980;white-space:nowrap}
+.dash .bar .nomatch{position:absolute;top:34px;inset-inline-start:18px;background:#fff;border:1px solid #e7e4f3;
+  border-radius:8px;padding:7px 10px;font-size:11.5px;color:#5c5c78;box-shadow:0 8px 20px rgba(20,20,51,.12);z-index:35}
+.dash .linkBtn{background:none;border:0;padding:0 2px;font:inherit;font-weight:800;color:#4c1d95;
+  text-decoration:underline;cursor:pointer}
+
+/* KPI strip */
+.dash .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.dash .kpi{background:#fff;border:1px solid #e7e4f3;border-radius:12px;padding:10px 12px}
+.dash .kpi .k{font-size:10.5px;font-weight:500;color:#5c5c78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash .kpi .v{font-size:19px;font-weight:800;color:#141433;font-variant-numeric:tabular-nums;line-height:1.25}
+.dash .kpi .s{font-size:10px;color:#6b6980;margin-top:2px}
+.dash .kpi.alert .v{color:#b01f3c}
+
+/* body grid */
+.dash .grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start}
+.dash .grid.wide{grid-template-columns:minmax(0,1fr)}
+.dash .card{background:#fff;border:1px solid #e7e4f3;border-radius:12px;overflow:hidden;min-width:0}
+.dash .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;
+  border-bottom:1px solid #f2effc}
+.dash .card-h h2{font-size:13.5px;font-weight:800;color:#141433;margin:0}
+.dash .card-h .sub{font-size:10.5px;color:#6b6980}
+.dash .legend{padding:6px 14px;font-size:10.5px;color:#6b6980;border-bottom:1px solid #f2effc}
+.dash .strip{background:#fff8f2;border:1px solid #ffd9bf;color:#8a3d00;border-radius:10px;
+  padding:9px 12px;font-size:12px;line-height:1.6;margin-bottom:12px}
+.dash .tblwrap{overflow-x:auto}
+.dash table{width:100%;border-collapse:collapse;font-size:12.5px}
+.dash thead th{font-size:10.5px;font-weight:700;color:#6b6980;background:#faf9fe;text-align:right;
+  padding:7px 12px;border-bottom:1px solid #e7e4f3;white-space:nowrap}
+.dash thead th.n{text-align:left}
+.dash tbody td{padding:5px 12px;border-bottom:1px solid #f2effc;vertical-align:middle}
+.dash tbody tr:nth-child(even) td{background:#fcfbff}
+.dash td.metric{font-size:12.5px;font-weight:600;color:#141433}
+.dash td.metric .rail{display:inline-block;width:3px;height:14px;border-radius:2px;margin-inline-end:8px;
+  vertical-align:-2px;background:#e11d48}
+.dash tr.up td.metric .rail{background:#0b7a48}
+.dash td.branch{font-weight:700;color:#141433;width:190px}
+.dash td.branch .mute{font-weight:600;color:#6b6980}
+.dash td.val{text-align:left;font-variant-numeric:tabular-nums;font-weight:800;color:#141433;width:120px}
+.dash tr.sec th{background:#f7f5fd;color:#5c5c78;font-size:10.5px;font-weight:800;text-align:right;
+  padding:5px 12px;border-bottom:1px solid #e7e4f3}
+.dash tr.muted-row td{color:#6b6980}
+
+/* side card */
+.dash .blk{background:#faf9fe;font-size:10px;font-weight:800;color:#6b6980;padding:6px 14px;
+  border-top:1px solid #e7e4f3;border-bottom:1px solid #e7e4f3}
+.dash .blk + .blk{margin-top:0}
+.dash .rep{padding:9px 14px 6px}
+.dash .rep-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.dash .rep-h .nm{font-size:13px;font-weight:800;color:#141433}
+.dash .rep-h .cnt{font-size:10.5px;font-weight:700;color:#5c5c78}
+.dash .rep ul{list-style:none;margin:4px 0 0;padding:0}
+.dash .rep li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:2px 0;padding-inline-start:24px}
+.dash .rep li .k{font-size:11.5px;color:#5c5c78;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.dash .rep li b{font-size:11.5px;font-weight:700;color:#141433;font-variant-numeric:tabular-nums;flex:0 0 auto}
+
+/* empty state */
+.dash .dempty{text-align:center;padding:34px 16px 30px}
+.dash .dempty .ic{font-size:22px;color:#c9c5e2;margin-bottom:9px}
+.dash .dempty h3{font-size:15px;font-weight:800;color:#141433;margin:0 0 8px}
+.dash .dempty p{font-size:12px;color:#5c5c78;line-height:1.6;margin:0 auto 14px;max-width:460px}
+.dash .dempty .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dash .dempty .btns button{height:32px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.dash .dempty .btns .prim{background:#4c1d95;color:#fff;border:0}
+.dash .dempty .btns .sec{background:#fff;color:#4c1d95;border:1px solid #e7e4f3}
+
+/* footer */
+.dash .foot{display:flex;justify-content:space-between;gap:14px;padding:12px 2px 0;font-size:10.5px;color:#6b6980;flex-wrap:wrap}
+
+:where(.dash) button:focus-visible,:where(.dash) a:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}
+
+@media (max-width:820px){
+  body.dashWide .hero{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px}
+  body.dashWide .hero .meta{margin-inline-start:auto}
+  body.dashWide .hero .meta #updatedLbl,body.dashWide .hero .meta #builtLbl{display:none}
+  body.dashWide .hero .meta #copyBtn{display:none}
+  body.dashWide .hero{padding:8px 12px;gap:6px}
+  body.dashWide .hero{max-width:100%;overflow:hidden}
+  body.dashWide .hero .meta{height:30px;overflow:hidden}
+  body.dashWide .hero .tabs{order:3;flex:1 1 100%;width:0;min-width:0;margin:0;display:flex;flex-wrap:nowrap;gap:4px;justify-content:stretch}
+  body.dashWide .hero .tabs button{flex:1 1 0;min-width:0;text-align:center;font-size:11.5px;padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.dashWide main{padding:0 12px 18px}
+  html,body{max-width:100%;overflow-x:hidden}
+  .dash .tblwrap{overflow-x:auto}
+  .dash .bar{height:auto;flex-wrap:wrap;padding:8px 12px;gap:7px;position:static;margin:0 0 12px;max-width:100%}
+  .dash .bar .bfield{flex:1 1 100%;min-width:0}
+  .dash .bar .seg{flex:1 1 100%}
+  .dash .bar .seg button{flex:1}
+  .dash .bar .dfield{flex:1 1 0;min-width:0}
+  .dash .bar .dfield input{width:100%;min-width:0}
+  .dash .bar .btn{flex:0 0 auto}
+  .dash .bar .bHint{display:none}
+  body.dashWide .dash .kpis{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+  body.dashWide .dash .kpiGroup{grid-column:auto!important}
+  body.dashWide .dash .kpiRow{display:flex;flex-wrap:wrap;gap:8px}
+  body.dashWide .dash .kpiRow .kpi{flex:1 1 calc((100% - 16px) / 3);min-width:0}
+  .dash .kpi .v{font-size:17px}
+  .dash .grid{grid-template-columns:minmax(0,1fr)}
+  .dash .card{border-radius:10px}
+  .dash table,.dash thead,.dash tbody,.dash tr,.dash td,.dash th{display:block}
+  .dash table{min-width:0!important;width:100%}
+  .dash thead{display:none}
+  .dash tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 12px;
+    border-bottom:1px solid #f2effc}
+  .dash tbody tr:nth-child(even){background:#fcfbff}
+  .dash tbody td{border:0;padding:0}
+  .dash td.metric{grid-column:1/-1;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .dash td.metric .rail{height:12px;margin-inline-end:6px}
+  .dash td.branch{grid-column:1;font-size:11.5px;font-weight:400;color:#5c5c78;width:auto;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dash td.val{grid-column:2;grid-row:2;font-size:13px;font-weight:800;text-align:left;width:auto}
+  .dash tr.sec{display:block;background:#f7f5fd}
+  .dash tr.sec th{display:block;background:none;padding:5px 12px}
+}
+</style>
+
+<script>
+/* Direction A «لوحة القيادة» — the branches tab, built to spec 3.1–4.
+   Every number comes from the page's own computations; this file only lays them out. */
+(function () {
+  var DASH = {};
+
+  function el(tag, cls, html) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html != null) d.innerHTML = html;
+    return d;
+  }
+  function fmt(n) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    return Math.round(n).toLocaleString('en-US');
+  }
+  function val(k, v) {
+    if (v === null || v === undefined || isNaN(v)) return '—';
+    return (typeof isPctLabel === 'function' && isPctLabel(k)) ? fmtPct(v) : fmt(v);
+  }
+  function count(n) {
+    if (n === 1) return 'مؤشر واحد';
+    if (n === 2) return 'مؤشران';
+    return n + (n >= 3 && n <= 10 ? ' مؤشرات' : ' مؤشرًا');
+  }
+  function periodText() {
+    if (!RANGE.from || !RANGE.to) return '';
+    return dateLabel(dateNum(RANGE.from)) + ' – ' + dateLabel(dateNum(RANGE.to));
+  }
+
+  /* ---------- the six numbers, from the page's own expressions ---------- */
+  function aggregate() {
+    var D = P.data || {};
+    function tabSum(id, key) {
+      var src = D[id] || {}, sum = 0, br = 0;
+      for (var n in src) if (src.hasOwnProperty(n)) {
+        if (branchExcluded(n)) continue;
+        var d = tabData(id, n);
+        if (!d) continue;
+        var v = (+d[key] || 0);
+        sum += v; if (v > 0) br++;
+      }
+      return { sum: sum, br: br };
+    }
+    var dl = tabSum('delay', 'n');
+    var cp = tabSum('comp', 'sum');
+    var cn = tabSum('comp', 'n');
+    var ls = tabSum('ship', 'lost');
+
+    var f = dateNum(RANGE.from) || ((P.rates && P.rates.min) || 0);
+    var t = dateNum(RANGE.to) || ((P.rates && P.rates.max) || 99999999);
+    if (f > t) { var x = f; f = t; t = x; }
+    var counted = {};
+    try { dataNames().forEach(function (n0) { counted[n0] = 1; }); } catch (eN) {}
+    var rows = 0, rowBr = {}, noAch = 0;
+    ((P.rates && P.rates.rows) || []).forEach(function (r) {
+      if (r[1] < f || r[1] > t) return;
+      var nm0 = ((P.rates.branches || [])[r[0]] || '');
+      if (!counted[nm0]) return;
+      rows++;
+      rowBr[r[0]] = 1;
+      if (r[8] < 0) noAch++;
+    });
+
+    return {
+      branches: (function () { try { return dataNames().length; } catch (e) { return (typeof allNames !== 'undefined' && allNames) ? allNames.length : null; } })(),
+      rows: rows,
+      rowBranches: Object.keys(rowBr).length,
+      delay: dl.sum, delayBr: dl.br,
+      comp: Math.round(cp.sum), compN: cn.sum,
+      lost: ls.sum, lostBr: ls.br,
+      noAch: noAch
+    };
+  }
+
+  /* ---------- header: brand, tabs, stamp, export (once) ---------- */
+  DASH.shell = function () {
+    var hero = document.querySelector('.hero');
+    if (!hero || hero.classList.contains('hdrDone')) return;
+    hero.classList.add('hdrDone');
+    var nav = document.getElementById('tabBar');
+    var meta = hero.querySelector('.meta');
+    var box = el('div', 'brandBox',
+      '<span class="oeMark">OE</span><div class="oeTxt"><b>Ops. Excellence</b>' +
+      '<span class="oeSub">تربو · عمليات الفروع</span></div>');
+    hero.insertBefore(box, hero.firstChild);
+    if (nav) hero.appendChild(nav);
+    var tb = document.getElementById('toolbar');
+    var exp = document.getElementById('exportBtn');
+    var copy = document.getElementById('copyBtn');
+    if (meta) {
+      if (copy) meta.insertBefore(copy, meta.firstChild);
+      if (exp) meta.insertBefore(exp, meta.firstChild);
+      hero.appendChild(meta);
+    }
+    var menu = document.getElementById('exportMenu');
+    if (menu && exp) {
+      document.body.appendChild(menu);
+      var xlB = document.createElement('button');
+      xlB.type = 'button'; xlB.setAttribute('data-act', 'xlsx'); xlB.textContent = 'تصدير Excel';
+      var pdB = document.createElement('button');
+      pdB.type = 'button'; pdB.setAttribute('data-act', 'pdf'); pdB.textContent = 'تصدير PDF';
+      menu.insertBefore(pdB, menu.firstChild);
+      menu.insertBefore(xlB, menu.firstChild);
+      menu.addEventListener('click', function (ev) {
+        var b2 = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+        if (!b2 || !window.PageExport) return;
+        var act2 = b2.getAttribute('data-act');
+        var onBranch = (typeof selected !== 'undefined' && selected);
+        if (act2 === 'csv' && !onBranch) {
+          try {
+            var csv = (window.DASH && DASH.modelToCsv) ? DASH.modelToCsv(DASH.exportModel()) : '';
+            if (!csv) throw new Error('empty');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'النسب العامة.csv');
+            if (typeof toast === 'function') toast('ملف CSV نزل');
+          } catch (eC) { if (typeof toast === 'function') toast('تعذر تجهيز الملف'); }
+          return;
+        }
+        if (act2 === 'link') {
+          if (!onBranch) {
+            if (typeof toast === 'function') toast('اختار فرع الأول — الرابط بيتعمل للفرع المفتوح');
+            return;
+          }
+          var href = location.href.split('#')[0] +
+            ((typeof hashBuild === 'function') ? hashBuild('branches', selected) : ('#b=' + encodeURIComponent(selected)));
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(href).then(function () { if (typeof toast === 'function') toast('رابط الفرع اتنسخ'); },
+                function () { if (typeof toast === 'function') toast('النسخ مش متاح — انسخ الرابط من شريط العنوان'); });
+            } else if (typeof toast === 'function') toast('النسخ مش متاح — انسخ الرابط من شريط العنوان');
+          } catch (eL) {}
+          return;
+        }
+        if (act2 !== 'xlsx' && act2 !== 'pdf') return;
+        try {
+          var m = DASH.exportModel();
+          if (act2 === 'xlsx') PageExport.saveXlsx(m, 'النسب العامة.xlsx');
+          else PageExport.openPrint(m);
+        } catch (eX) {}
+      });
+      exp.addEventListener('click', function () {
+        requestAnimationFrame(function () {
+          if (menu.hidden) return;
+          var b = exp.getBoundingClientRect();
+          var w = document.documentElement.clientWidth;
+          menu.style.insetInlineEnd = 'auto';
+          menu.style.left = 'auto';
+          menu.style.right = Math.round(w - b.right) + 'px';
+        });
+      });
+    }
+    // active-tab highlight for the restyled strip
+    var mark = function () {
+      [].forEach.call(nav ? nav.querySelectorAll('button') : [], function (b) {
+        b.classList.toggle('on', b.getAttribute('aria-selected') === 'true' || b.classList.contains('active'));
+      });
+    };
+    mark();
+    if (nav) nav.addEventListener('click', function () { setTimeout(mark, 0); });
+  };
+
+  function nameAudit() {
+    var seen = {}, all = [];
+    function add(n) {
+      n = String(n || '').replace(/\s+/g, ' ').trim();
+      if (!n || seen[n]) return;
+      seen[n] = 1; all.push(n);
+    }
+    (typeof allNames !== 'undefined' && allNames ? allNames : []).forEach(add);
+    ['delay', 'comp', 'ship'].forEach(function (t) {
+      var d = (P.data || {})[t] || {};
+      for (var n2 in d) if (d.hasOwnProperty(n2)) add(n2);
+    });
+    ((P.rates && P.rates.branches) || []).forEach(add);
+    if (P.fines) ['b', 'c'].forEach(function (k) {
+      if (P.fines[k] && P.fines[k].branches) P.fines[k].branches.forEach(add);
+    });
+    var dataOnly = {}, dataList = [];
+    ['delay', 'comp', 'ship'].forEach(function (t) {
+      var d = (P.data || {})[t] || {};
+      for (var n3 in d) if (d.hasOwnProperty(n3)) {
+        var k3 = String(n3).replace(/\s+/g, ' ').trim();
+        if (k3 && !dataOnly[k3]) { dataOnly[k3] = 1; dataList.push(k3); }
+      }
+    });
+    var named = dataList.filter(function (n4) { return nonBranchName(n4); });
+    var legacy = dataList.filter(function (n5) { return !nonBranchName(n5) && branchExcluded(n5); });
+    var kept = dataList.filter(function (n6) { return !branchExcluded(n6); }).length;
+    return { total: dataList.length, kept: kept, named: named, legacy: legacy, removed: named };
+  }
+  DASH.nameAudit = nameAudit;
+  DASH.modelToCsv = modelToCsv;
+
+  function csvCell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+  function modelToCsv(m) {
+    var out = [];
+    (m.sheets || []).forEach(function (sh) {
+      out.push(csvCell(sh.name || ''));
+      /* rows come from PageExport as objects keyed by column key; arrays still work */
+      var cols = (sh.columns || []).map(function (c) { return c.key; });
+      var labels = (sh.columns || []).map(function (c) { return c.label || c.key; });
+      if (cols.length) out.push(labels.map(csvCell).join(','));
+      (sh.rows || []).forEach(function (r) {
+        var cells = (Object.prototype.toString.call(r) === '[object Array]')
+                  ? r : cols.map(function (k) { return r ? r[k] : ''; });
+        out.push(cells.map(csvCell).join(','));
+      });
+      out.push('');
+    });
+    return '\ufeff' + out.join('\r\n');
+  }
+
+  DASH.exportModel = function () {
+    var scope = document.querySelector('.dash') || document.body;
+    var per = '';
+    try {
+      if (typeof RANGE !== 'undefined' && RANGE && RANGE.from && RANGE.to) {
+        var f = function (iso) { var p = String(iso).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+        per = f(RANGE.from) + ' — ' + f(RANGE.to);
+      }
+    } catch (e0) {}
+    var stamp = '';
+    try {
+      stamp = new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e1) { stamp = new Date().toISOString().slice(0, 16).replace('T', ' '); }
+    var isBranch = (typeof selected !== 'undefined' && selected);
+    var title = isBranch ? ('أداء فرع ' + selected) : 'النسب العامة';
+    return PageExport.model(scope, {
+      title: title,
+      subtitle: per,
+      info: [['التاب', title], ['المدى', per || 'المدى المعروض'],
+             ['الفلاتر', 'حسب اللي مختار على الصفحة'], ['اتولد في', stamp]],
+      source: 'Ops. Excellence — ' + title,
+      stamp: 'قراءة بس من بيانات الصفحة'
+    });
+  };
+
+  /* ---------- filter bar ---------- */
+  DASH.bar = function () {
+    var bar = el('div', 'bar');
+    var a = aggregate();
+
+    var fld = el('div', 'fld bfield');
+    var inp = document.createElement('input');
+    inp.type = 'text'; inp.id = 'q2'; inp.placeholder = 'كل الفروع ⌄';
+    inp.setAttribute('autocomplete', 'off'); inp.setAttribute('aria-label', 'اكتب أو اختار اسم الفرع');
+    inp.value = (typeof current !== 'undefined' && current) ? current : '';
+    var clr = el('button', 'clr', '✕');
+    clr.type = 'button'; clr.setAttribute('aria-label', 'مسح البحث');
+    clr.addEventListener('click', function () {
+      inp.value = '';
+      var q = document.getElementById('q');
+      if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      else render('', true);
+    });
+    inp.addEventListener('input', function () {
+      var q = document.getElementById('q');
+      if (q) { q.value = inp.value; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      else render(inp.value, true);
+      var nm = document.getElementById('nomatch');
+      if (nm) nm.hidden = true;
+    });
+    fld.appendChild(inp); fld.appendChild(clr);
+    bar.appendChild(fld);
+
+    var seg = el('div', 'seg');
+    [['اليوم', 1], ['7 أيام', 7], ['30 يوم', 30], ['الشهر كامل', 0]].forEach(function (p) {
+      var b = el('button', null, p[0]);
+      b.type = 'button';
+      var rr = p[1] ? calLastNDays(p[1]) : rangeDefault();
+      if (RANGE.from === rr.from && RANGE.to === rr.to) b.className = 'on';
+      b.addEventListener('click', function () {
+        RANGE.from = rr.from; RANGE.to = rr.to; RANGE.warn = '';
+        RANGE.mode = p[1] ? String(p[1]) : 'full';
+        rangeSave(); updatePeriodLbl(); render('', false);
+      });
+      seg.appendChild(b);
+    });
+    bar.appendChild(seg);
+
+    var mkDate = function (lbl, id, v) {
+      var l = el('label', 'fld dfield');
+      l.appendChild(document.createTextNode(lbl));
+      var i2 = document.createElement('input');
+      i2.type = 'date'; i2.id = id; i2.value = v || '';
+      i2.addEventListener('change', function () { onRangeChange(); });
+      l.appendChild(i2);
+      return l;
+    };
+    bar.appendChild(mkDate('من', 'dFrom', RANGE.from));
+    bar.appendChild(mkDate('إلى', 'dTo', RANGE.to));
+
+    var rst = el('button', 'btn', 'مسح');
+    rst.type = 'button';
+    rst.addEventListener('click', function () {
+      var d = rangeDefault();
+      RANGE.from = d.from; RANGE.to = d.to; RANGE.mode = 'full'; RANGE.warn = '';
+      rangeSave(); updatePeriodLbl();
+      var q = document.getElementById('q');
+      if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      render('', true);
+    });
+    bar.appendChild(rst);
+
+    var hint = el('span', 'bHint');
+    hint.textContent = (a.branches != null ? a.branches : '—') + ' فرع في الشيت · ' + periodText();
+    bar.appendChild(hint);
+
+    var nm = el('div', 'nomatch', 'مفيش فرع بالاسم أو الكود ده. ');
+    nm.id = 'nomatch'; nm.hidden = true;
+    var lb = el('button', 'linkBtn', 'امسح البحث');
+    lb.type = 'button';
+    lb.addEventListener('click', function () {
+      var q = document.getElementById('q');
+      if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+      render('', true);
+    });
+    nm.appendChild(lb);
+    bar.appendChild(nm);
+    return bar;
+  };
+
+  DASH.noMatch = function (text) {
+    var nm = document.getElementById('nomatch');
+    if (!nm) return;
+    nm.hidden = false;
+    nm.firstChild.textContent = (text || 'مفيش فرع بالاسم أو الكود ده.') + ' ';
+  };
+
+  /* ---------- KPI strip ---------- */
+  DASH.kpis = function (emptyRange) {
+    var a = aggregate();
+    var wrap = el('div', 'kpis');
+    var none = 'مفيش بيانات في المدى';
+    function tile(label, value, sub, alert) {
+      var d = el('div', 'kpi' + (alert ? ' alert' : ''));
+      d.appendChild(el('div', 'k', label));
+      d.appendChild(el('div', 'v', value));
+      d.appendChild(el('div', 's', sub));
+      return d;
+    }
+    function group(caption, note) {
+      var g = el('div', 'kpiGroup');
+      var h = el('div', 'kpiCap');
+      h.appendChild(el('b', null, caption));
+      if (note) h.appendChild(el('span', null, note));
+      g.appendChild(h);
+      var row = el('div', 'kpiRow');
+      g.appendChild(row);
+      wrap.appendChild(g);
+      return row;
+    }
+    var inRange = group('في المدى', periodText());
+    inRange.appendChild(tile('صفوف بيانات في المدى', emptyRange ? '—' : fmt(a.rows), emptyRange ? none : 'من ' + fmt(a.rowBranches) + ' اسم فرع'));
+    inRange.appendChild(tile('فروع بدون بيانات محققة',
+      emptyRange ? (a.branches == null ? '—' : fmt(a.branches)) : fmt(a.noAch),
+      emptyRange ? (a.branches == null ? 'المدى كله فاضي' : 'من ' + fmt(a.branches) + ' · المدى كله فاضي')
+                 : 'من ' + (a.branches == null ? '—' : fmt(a.branches))));
+
+    var allTime = group('كل الفترة', 'الشيت مابيفلترش بالتاريخ');
+    allTime.appendChild(tile('فروع في الشيت', a.branches == null ? '—' : fmt(a.branches), 'بعد استبعاد الأسماء غير الفرعية'));
+    allTime.appendChild(tile('إبلاغات تأجيل', fmt(a.delay), 'على ' + fmt(a.delayBr) + ' فرعًا', true));
+    allTime.appendChild(tile('تعويضات مصروفة', fmt(a.comp), 'ج.م · ' + fmt(a.compN) + ' بندًا', true));
+    allTime.appendChild(tile('مرتجعات مفقودة', fmt(a.lost), 'على ' + fmt(a.lostBr) + ' فرعًا', true));
+    /* كل مجموعة تاخد عرض عدد مربعاتها، والمربعات كلها في صف واحد */
+    var total = 0;
+    [].forEach.call(wrap.children, function (g) {
+      var r = g.querySelector('.kpiRow');
+      if (r) total += r.children.length;
+    });
+    if (total) {
+      wrap.style.gridTemplateColumns = 'repeat(' + total + ',minmax(0,1fr))';
+      [].forEach.call(wrap.children, function (g) {
+        var r = g.querySelector('.kpiRow');
+        if (r) g.style.gridColumn = 'span ' + r.children.length;
+      });
+    }
+    return wrap;
+  };
+
+  /* ---------- indicators table ---------- */
+  var LABEL_FIX = { 'نسبة التأجيل': 'عدد مرات التأجيل' };
+  function rowEl(k, b, up, rank) {
+    var tr = el('tr', up ? 'up' : 'down');
+    var bad = (b.v === null || b.v === undefined || isNaN(b.v));
+    if (bad) tr.className += ' muted-row';
+    var label = LABEL_FIX[k] || k;
+    var lead = (rank && !bad) ? '<span class="rank">' + rank + '</span>' : '<span class="rail"></span>';
+    tr.appendChild(el('td', 'metric', lead + label));
+    tr.appendChild(el('td', 'branch', bad ? '<span class="mute">مفيش بيانات</span>' : ((b.who && b.who.length) ? b.who[0] : '—')));
+    var txt;
+    if (k === 'نسبة التأجيل' && !bad) {
+      txt = '<span class="num">' + numFmt(b.v) + '</span>' +
+            ((b.den === null || b.den === undefined || isNaN(b.den)) ? '' :
+             '<span class="note">من ' + numFmt(b.den) + ' شحنة</span>');
+    } else txt = bad ? '—' : val(k, b.v);
+    tr.appendChild(el('td', 'val', txt));
+    return tr;
+  }
+
+  DASH.pruneLeaders = function (L) {
+    var kept = { up: [], down: [] }, dropped = 0;
+    ['down', 'up'].forEach(function (g) {
+      L.groups[g].forEach(function (k) {
+        var b = L.best[k] || {};
+        if (b.v === null || b.v === undefined || isNaN(b.v)) { dropped++; return; }
+        kept[g].push(k);
+      });
+    });
+    return { groups: kept, best: L.best, kpi: L.kpi, dropped: dropped, whole: L.whole || [] };
+  };
+
+  function wholeCard(L) {
+    var card = el('div', 'card wholeCard');
+    var head = el('div', 'card-h');
+    head.appendChild(el('h2', null, 'مؤشرات مالهاش تاريخ في الشيت'));
+    head.appendChild(el('span', 'sub', 'الشهر كامل — مش مفلترة بالمدى'));
+    card.appendChild(head);
+    var tbl = document.createElement('table');
+    tbl.innerHTML = '<thead><tr><th scope="col">المؤشر</th><th scope="col">الفرع</th>' +
+      '<th scope="col" class="n">القيمة · الشهر كامل</th></tr></thead>';
+    var tb = document.createElement('tbody');
+    L.whole.forEach(function (w) {
+      var tr = el('tr', 'muted-row');
+      tr.appendChild(el('td', 'metric', '<span class="rail"></span>' + (LABEL_FIX[w.k] || w.k)));
+      tr.appendChild(el('td', 'branch', (w.who && w.who.length) ? w.who[0] : '—'));
+      tr.appendChild(el('td', 'val', val(w.k, w.v) + ' <span class="wtag">الشهر كامل</span>'));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    var wrap = el('div', 'tblwrap');
+    wrap.appendChild(tbl);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  DASH.table = function (L) {
+    var card = el('div', 'card');
+    var head = el('div', 'card-h');
+    head.appendChild(el('h2', null, 'المؤشرات — طرفا الشبكة'));
+    head.appendChild(el('span', 'sub', (L.groups.down.length + L.groups.up.length) + ' مؤشرًا · ' + periodText()));
+    card.appendChild(head);
+    card.appendChild(el('div', 'legend', '«—» معناها مفيش بيانات للفرع في المؤشر ده، مش صفر.' +
+      (L.dropped ? ' · ' + L.dropped + ' مؤشر مالوش بيانات في المدى ده اتشال من الجدول.' : '')));
+
+    var tbl = document.createElement('table');
+    tbl.innerHTML = '<thead><tr><th scope="col">المؤشر</th><th scope="col">الفرع</th>' +
+      '<th scope="col" class="n">القيمة</th></tr></thead>';
+    var tb = document.createElement('tbody');
+    [['down', 'تحتاج متابعة — الأعلى رقمًا هو الأسوأ', false],
+     ['up', 'أعلى أداءً — الأعلى رقمًا هو الأفضل', true]].forEach(function (g) {
+      var sec = el('tr', 'sec');
+      var th = document.createElement('th');
+      th.setAttribute('scope', 'colgroup'); th.setAttribute('colspan', '3');
+      th.textContent = g[1];
+      sec.appendChild(th); tb.appendChild(sec);
+      L.groups[g[0]].forEach(function (k, i2) { tb.appendChild(rowEl(k, L.best[k] || {}, g[2], i2 + 1)); });
+    });
+    tbl.appendChild(tb);
+    var wrap = el('div', 'tblwrap');
+    wrap.appendChild(tbl);
+    card.appendChild(wrap);
+    return card;
+  };
+
+  /* ---------- «مين بيتكرر» ---------- */
+  function topRepeat(L, group) {
+    var counts = {}, order = [], rowsOf = {};
+    L.groups[group].forEach(function (k, i) {
+      var b = L.best[k] || {};
+      if (!b.who || !b.who.length) return;
+      var n = b.who[0];
+      if (!counts[n]) { counts[n] = 0; order.push(n); rowsOf[n] = []; }
+      counts[n]++; rowsOf[n].push({ k: k, v: b.v, i: i });
+    });
+    var best = null;
+    order.forEach(function (n) {
+      if (!best || counts[n] > counts[best] || (counts[n] === counts[best] && rowsOf[n][0].i < rowsOf[best][0].i)) best = n;
+    });
+    if (!best || counts[best] < 2) return null;
+    return { name: best, n: counts[best], rows: rowsOf[best], total: L.groups[group].length };
+  }
+
+  DASH.repeat = function (L) {
+    var down = topRepeat(L, 'down'), up = topRepeat(L, 'up');
+    if (!down && !up) return null;
+    var card = el('div', 'card side');
+    var head = el('div', 'card-h');
+    head.appendChild(el('h2', null, 'مين بيتكرر'));
+    head.appendChild(el('span', 'sub', 'من ' + (L.groups.down.length + L.groups.up.length) + ' صف'));
+    card.appendChild(head);
+    [['الأسوأ في أكتر مؤشرات', down], ['الأفضل في أكتر مؤشرات', up]].forEach(function (blk) {
+      if (!blk[1]) return;
+      card.appendChild(el('div', 'blk', blk[0]));
+      var rep = el('div', 'rep');
+      var h = el('div', 'rep-h');
+      h.appendChild(el('span', 'nm', blk[1].name));
+      h.appendChild(el('span', 'cnt', count(blk[1].n) + ' من ' + blk[1].total));
+      rep.appendChild(h);
+      var ul = document.createElement('ul');
+      blk[1].rows.forEach(function (r) {
+        var li = document.createElement('li');
+        li.appendChild(el('span', 'k', r.k));
+        var rt = '';
+        try { var bb = L.best[r.k] || {}; rt = bb.txt || ''; } catch (e0) {}
+        li.appendChild(el('b', null, rt ? rt : ((r.v === null || r.v === undefined || isNaN(r.v)) ? '—' : val(r.k, r.v))));
+        ul.appendChild(li);
+      });
+      rep.appendChild(ul);
+      card.appendChild(rep);
+    });
+    return card;
+  };
+
+  /* ---------- empty period ---------- */
+  function emptyCard() {
+    var card = el('div', 'card');
+    var head = el('div', 'card-h');
+    head.appendChild(el('h2', null, 'المؤشرات — طرفا الشبكة'));
+    head.appendChild(el('span', 'sub', 'مفيش مؤشرات في المدى'));
+    card.appendChild(head);
+    var body = el('div', 'dempty');
+    body.appendChild(el('div', 'ic', '▤'));
+    body.appendChild(el('h3', null, 'مفيش مؤشرات في المدى ده'));
+    body.appendChild(el('p', null, 'المدى ' + periodText() + ' مش فيه أي صفوف في الشيت. ' +
+      'الأرقام اللي فوق فاضية عشان مفيش بيانات، مش عشان الشبكة كويسة.'));
+    var btns = el('div', 'btns');
+    var full = el('button', 'prim', 'رجّع «الشهر كامل»');
+    full.type = 'button';
+    full.addEventListener('click', function () {
+      var d = rangeDefault();
+      RANGE.from = d.from; RANGE.to = d.to; RANGE.mode = 'full'; RANGE.warn = '';
+      rangeSave(); updatePeriodLbl(); render('', false);
+    });
+    var chg = el('button', 'sec', 'غيّر التاريخ');
+    chg.type = 'button';
+    chg.addEventListener('click', function () {
+      var f = document.getElementById('dFrom');
+      if (f) { f.focus(); if (f.showPicker) { try { f.showPicker(); } catch (e) {} } }
+    });
+    btns.appendChild(full); btns.appendChild(chg);
+    body.appendChild(btns);
+    card.appendChild(body);
+    return card;
+  }
+
+  /* ---------- footer ---------- */
+  function footer(aud) {
+    var f = el('div', 'foot');
+    var excl = '';
+    try {
+      if (aud && aud.removed && aud.removed.length) {
+        excl = ' · ' + aud.removed.length + ' أسماء غير فرعية مستبعدة من كل الحسابات' +
+          (aud.legacy && aud.legacy.length ? ' + ' + aud.legacy.length + ' نسخة قديمة' : '') + '.';
+      } else if (aud && aud.total && aud.kept != null) {
+        excl = ' · ' + (aud.total - aud.kept) + ' اسم مستبعد من كل الحسابات.';
+      }
+    } catch (eF) {}
+    f.appendChild(el('span', null, 'البيانات من شيت «بيانات فروع تربو» — قراءة بس. ' +
+      'كل رقم مربوط بفرعه وبنفس مصدر الصفحة' + excl));
+    var v = document.getElementById('verLbl');
+    f.appendChild(el('span', null, v ? v.textContent : ''));
+    return f;
+  }
+
+  DASH.render = function (host) {
+    document.body.classList.add('dashWide');
+    DASH.shell();
+    host.innerHTML = '';
+    var emptyRange = (typeof rangeHasRows === 'function') ? !rangeHasRows() : false;
+    var a = aggregate();
+
+    host.appendChild(DASH.bar());
+    try {
+      if (typeof RANGE !== 'undefined' && RANGE.warn) {
+        var warn = el('div', 'strip warn');
+        warn.textContent = RANGE.warn;
+        host.appendChild(warn);
+      }
+    } catch (eW) {}
+    host.appendChild(DASH.kpis(emptyRange));
+    if (emptyRange) {
+      host.appendChild(emptyCard());
+      host.appendChild(footer());
+      return;
+    }
+    var L = computeLeaders();
+    L = DASH.pruneLeaders(L);
+    if (a.noAch > 0) {
+      var strip = el('div', 'strip');
+      strip.innerHTML = '<b>' + a.noAch + '</b> فرع من ' + a.branches +
+        ' ملهمش بيانات محققة في المدى ده. الجدول تحت بيوضح طرفي الشبكة كلها.';
+      host.appendChild(strip);
+    }
+    var rep = DASH.repeat(L);
+    var grid = el('div', 'grid' + (rep ? '' : ' wide'));
+    grid.appendChild(DASH.table(L));
+    if (rep) grid.appendChild(rep);
+    host.appendChild(grid);
+    if (L.whole && L.whole.length) host.appendChild(wholeCard(L));
+    var aud = null;
+    try {
+      aud = nameAudit();
+      if (aud.removed.length) {
+        var note = el('div', 'exclNote');
+        note.textContent = 'مستبعد من الحساب: ' + aud.removed.length + ' أسماء غير فرعية (' +
+          aud.removed.join(' · ') + ') + ' + (aud.legacy ? aud.legacy.length : 0) +
+          ' نسخة قديمة مكررة (أسماء فيها Old أو Test) — الداتا فيها ' + aud.total +
+          ' اسم، والجدول والأرقام على ' + aud.kept + ' فرع.';
+        host.appendChild(note);
+      }
+    } catch (eA) {}
+    host.appendChild(footer(aud));
+  };
+
+  window.DASH = DASH;
+})();
+
+</script>
+
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -175,7 +994,6 @@
   #refreshBtn.busy{color:var(--muted);border-color:var(--line);position:relative;padding-left:26px}
   #refreshBtn.busy::after{content:'';position:absolute;top:50%;left:10px;width:12px;height:12px;margin-top:-6px;border:2px solid #d8c8ff;border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .tbIcon{flex:0 0 96px}
   a.tbAlt{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 
   .range{margin:0 0 10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,26,75,.05)}
@@ -189,12 +1007,8 @@
   .rChip.off{background:#fff;border-color:var(--line);color:var(--muted);font-weight:600}
   .rSum{margin-top:9px;font-size:12.5px;color:#4a4a63}
   .rSum b{color:var(--purple)}
-  .rWarn{margin-top:8px;font-size:12px;color:#8a3d00;background:#fff8f2;border:1px solid #ffd9bf;border-radius:10px;padding:7px 10px}
   .ratesTag{display:inline-block;background:var(--lilac);color:var(--purple);border:1px solid #dcd0ff;font-size:11.5px;padding:2px 8px;border-radius:999px;font-weight:600}
   .metrics .v.pct{color:#5b21b6}
-  .mGroup{margin-top:8px;padding-top:8px;border-top:1px solid #f0edf9}
-  .mGroup:first-child{margin-top:0;padding-top:0;border-top:0}
-  .mGroupTitle{font-size:13px;font-weight:700;color:var(--navy);margin:2px 0 4px}
   .metrics .k .dlt{display:block;font-style:normal;font-size:11.5px;font-weight:600;margin-top:2px;color:var(--muted)}
   .metrics .k .dlt.up{color:#0f766e}
   .metrics .k .dlt.down{color:#b42318}
@@ -206,6 +1020,10 @@
   .blk td.k{color:#3b3b55;font-size:14.5px;text-align:right;overflow-wrap:anywhere}
   .blk td.v{width:30%;text-align:left;font-weight:700;font-size:16.5px;color:var(--purple);font-variant-numeric:tabular-nums;white-space:nowrap}
   .blk td.v.pct{color:#5b21b6}
+  .blk td.v .num{font-weight:800;font-variant-numeric:tabular-nums}
+  .blk thead.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  .blk td.v .note,.dash td.val .note{display:inline-block;margin-inline-start:6px;font-size:11.5px;font-weight:600;color:#6b6980;white-space:nowrap}
+  .dash td.val .num{font-weight:800;font-variant-numeric:tabular-nums}
   .blk td.c{width:138px;text-align:left;white-space:nowrap}
   .blk .nodata{font-weight:600;font-size:13px;color:var(--muted)}
   .blk.lead th{padding:0 0 8px;font-size:12.5px;font-weight:700;color:var(--muted);text-align:right;border-bottom:1px solid #eeebf8}
@@ -261,7 +1079,6 @@
   .quick{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
   .qbtn{font:inherit;font-size:13px;font-weight:700;color:#4a4a63;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
   .qbtn.on{background:var(--purple);border-color:var(--purple);color:#fff}
-  .sumCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;box-shadow:0 2px 10px rgba(15,26,75,.05)}
 
 
   .tmTable{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -321,41 +1138,11 @@
   .dfmt{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
   html{scroll-padding-top:86px}
   @media (max-width:640px){ .topTable{display:none} .mtCards{display:block} }
-  .sumGrid5{grid-template-columns:repeat(5,1fr)}
-  @media (max-width:900px){ .sumGrid5{grid-template-columns:repeat(6,1fr)} .sumGrid5 .sumCard{grid-column:span 2} }
-  @media (max-width:420px){ .sumGrid5{grid-template-columns:repeat(6,1fr)} .sumGrid5 .sumCard{grid-column:span 3} }
-  .cmpWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .cmpTable{width:100%;min-width:660px;border-collapse:collapse;font-size:12.5px;table-layout:auto}
-  .cmpTable th{background:#f3ecff;padding:8px 8px;font-size:11.5px;cursor:pointer;white-space:normal;line-height:1.3;text-align:center;vertical-align:middle}
-  .cmpTable th:first-child,.cmpTable td:first-child{text-align:right}
-  .cmpTable td{padding:8px 6px;border-bottom:1px solid #f0ecfa;white-space:nowrap}
   .cmpTable td.num{text-align:center;font-variant-numeric:tabular-nums}
   .cmpTable td.nm{font-weight:700;color:var(--navy)}
-  .cmpTable tbody tr{cursor:pointer}
-  .cmpTable tbody tr:hover{background:#faf8ff}
-  .pill2{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
   .pill2.ok{background:#e8f7f2;color:#0f766e}
   .pill2.warn{background:#fff4e5;color:#b45309}
   .pill2.bad{background:#fdeceb;color:#b42318}
-  .sigRow{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px dashed #eeebf8;cursor:pointer}
-  .sigRow:last-child{border-bottom:0}
-  .sigName{font-weight:700;color:var(--navy);min-width:120px}
-  .sigWhy{color:#4a4a63;font-size:13px;flex:1}
-  .sigAct{background:#f3ecff;color:#5b21b6;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
-  @media (max-width:640px){ .sigRow{flex-wrap:wrap} .sigName{min-width:0;width:100%} }
-  .ddRow td{background:#faf8ff;padding:0}
-  .ddBox{padding:12px 14px}
-  .ddTitle{font-weight:700;color:var(--navy);margin-bottom:8px}
-  .ddGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
-  .ddCell{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
-  .ddK{font-size:10.5px;color:var(--muted)}
-  .ddV{font-size:13.5px;font-weight:700;color:#3b1d6e}
-  .ddSub{font-weight:700;color:#3b3b55;margin:8px 0 4px;font-size:12.5px}
-  .ddList{list-style:none;margin:0;padding:0}
-  .ddList li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #eeebf8;font-size:12px}
-  .ddT{color:#3b3b55}
-  .ddD{color:var(--muted);white-space:nowrap}
-  @media (max-width:640px){ .ddGrid{grid-template-columns:repeat(2,1fr)} .cmpTable{font-size:11.5px} .cmpTable td,.cmpTable th{padding:6px 4px} }
   /* --- date fields: one compact row, dd/mm/yyyy in one piece, picker behind a tap --- */
   .rRow.dRow{flex-wrap:nowrap;gap:8px}
   .dField{position:relative;flex:1 1 0;min-width:0}
@@ -454,7 +1241,7 @@ var INITIAL_B = "";
 var APP_URL = "https://script.google.com/macros/s/AKfycbzmh7p74UyjWLDiVQKzLDcH91G4tzWGMbfWrs2_NaERfhNsX96ON7muBOL0qE4G5G_Gkw/exec";
 var EXC0 = "";
 var INITIAL_TAB = "";
-var BUILD_VER = "";
+var BUILD_VER = "v13";
 var BUILD_AT = "";
 var TOKEN = "";
  
@@ -474,30 +1261,6 @@ function fmtNum(n){
 }
 
  
-function arNum(n){ return String(n).replace(/[0-9]/g, function(c){ return AR_D.charAt(+c); }); }
- 
-function hmText(hours){
-  if (hours === null || hours === undefined || isNaN(hours) || hours <= 0) return '—';
-  var tm = Math.round(hours * 60);
-  var hh = Math.floor(tm / 60), mm = tm % 60;
-  return arNum(hh) + ' س' + (mm ? ' ' + arNum(mm) + ' د' : '');
-}
-
-function fmtUpdated(iso){
-  if (!iso) return 'آخر تحديث: غير متاح';
-  var p = String(iso).split(' ');
-  var d = (p[0] || '').split('-');
-  var t = (p[1] || '').split(':');
-  if (d.length < 3) return 'آخر تحديث: ' + iso;
-  var label = (+d[2]) + ' ' + (MONTHS[+d[1] - 1] || '') + ' ' + d[0];
-  if (t.length >= 2) {
-    var h = +t[0], m = t[1];
-    var suffix = h < 12 ? 'ص' : 'م';
-    var h12 = h % 12; if (h12 === 0) h12 = 12;
-    label += '، ' + h12 + ':' + m + ' ' + suffix;
-  }
-  return 'آخر تحديث للبيانات: ' + label;
-}
 
  
 function norm(s){
@@ -610,13 +1373,22 @@ var EXCL_KEYS = {};
 EXCLUDED_BRANCHES.concat(NON_BRANCH_ROWS).forEach(function(n){ EXCL_KEYS[exKey(n)] = 1; });
 for (var _dk in DEAD_BRANCH) { if (DEAD_BRANCH.hasOwnProperty(_dk)) EXCL_KEYS[exKey(_dk)] = 1; }
 
+var NONBRANCH = {
+  'فرع تيست': 1, 'head office': 1, 'cairo bulky': 1, 'giza lastmile hub': 1,
+  'alex bulky': 1, 'abis lastmile hub': 1, 'وسط البلد old': 1,
+  'مرتجعات مفقودة علي مخزن الضبعة': 1
+};
+function nonBranchName(n){
+  var k = String(n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  return !!NONBRANCH[k];
+}
 function branchExcluded(n){
   var s = String(n || '').replace(/\s+/g, ' ').trim();
   if (!s) return false;
   var low = s.toLowerCase();
+  if (nonBranchName(s)) return true;
   if (low.indexOf('old') >= 0) return true;
   if (s.indexOf('تيست') >= 0 || low.indexOf('test') >= 0) return true;
-  if (s.indexOf('الرئيسي') >= 0 || s.indexOf('الرئيسى') >= 0) return true;
   if (s === 'الدولي' || s === 'الطيار السريع') return true;
   if (DEAD_BRANCH[s]) return true;
   if (DEAD_BRANCH_LOW[low]) return true;
@@ -658,6 +1430,10 @@ function buildIndex(){
     byKey[k] = 1; dedup.push(n);
   });
   allNames = dedup.filter(function(n){ return !branchExcluded(n); });
+  /* ليستة البحث = نفس الـ٧٧ اللي كل أرقام الصفحة بتتحسب عليهم، مش أي اسم زيادة */
+  var _dn = {};
+  try { dataNames().forEach(function (n) { _dn[n] = 1; }); } catch (eD) {}
+  if (Object.keys(_dn).length) allNames = allNames.filter(function (n) { return _dn[n]; });
   allNames.sort(function(a, b){ return a.localeCompare(b, 'ar'); });
   allNames.forEach(function(n){
     nameSet[n] = 1;
@@ -762,14 +1538,6 @@ function updatePeriodLbl(){
   pl.textContent = 'الفترة: ' + dateLabel(f) + ' – ' + dateLabel(t) + ' (فلتر)';
 }
 
-function lastNDaysRange(lo, hi, n){
-   
-  if (!hi) return { from: '', to: '' };
-  var f = addDaysK(hi, -(n - 1));
-  if (lo && f < lo) f = lo;
-  return { from: dateStr(f), to: dateStr(hi) };
-}
-
 function rangeDefault(){
   if (!P.rates || !P.rates.ok) return { from: '', to: '' };
   return { from: dateStr(P.rates.min), to: dateStr(P.rates.max) };
@@ -806,6 +1574,27 @@ function rangeSave(){
 function rangeIsFull(){
   var d = rangeDefault();
   return (!d.from || (RANGE.from === d.from && RANGE.to === d.to));
+}
+
+function rangeHasRows(){
+  var f = dateNum(RANGE.from) || 0, t = dateNum(RANGE.to) || 99999999;
+  if (f > t) { var x = f; f = t; t = x; }
+  var src = (P && P.rates && P.rates.rows) || [];
+  for (var i = 0; i < src.length; i++) { var dd = src[i][1]; if (dd >= f && dd <= t) return true; }
+  var cap = (P && P.cap && P.cap.rows) || [];
+  for (var j = 0; j < cap.length; j++) { var r = cap[j]; if (r && r.length) { var d2 = r[r.length - 1]; if (typeof d2 === 'number' && d2 >= f && d2 <= t) return true; } }
+  return !(src.length || cap.length);
+}
+function rangeEmptyCard(onJump, lastIso){
+  var box = el('div', 'empty');
+  box.appendChild(el('b', null, 'مفيش بيانات لليوم ده'));
+  box.appendChild(el('div', null, 'آخر يوم فيه بيانات: ' + (lastIso ? dateLabel(dateNum(lastIso)) : '—')));
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'qbtn on'; btn.style.marginTop = '12px';
+  btn.textContent = 'آخر يوم فيه بيانات';
+  btn.addEventListener('click', onJump);
+  box.appendChild(btn);
+  return box;
 }
 
 function rangeLabelText(){
@@ -877,87 +1666,13 @@ function ratesMetrics(o){
     { k: 'نسبة التحقيق', v: fmtPct(pct(o.nE, o.den)), p: true },
     { k: 'نسبة التسليم', v: fmtPct(pct(o.nF, o.den)), p: true },
     { k: 'نسبة الالغاء', v: fmtPct(pct(o.nI, o.den)), p: true },
-    { k: 'نسبة التأجيل', v: fmtPct(pct(o.delays, o.den)), p: true },
+    { k: 'عدد مرات التأجيل', v: fmtNum(o.delays) + ' من ' + fmtNum(o.den) + ' شحنة' },
     { k: 'نسبة المحقق من أول مرة من إجمالي المنفذ', v: fmtPct(pct(o.nC, o.den)), p: true },
     { k: 'نسبة المحقق من أول مرة من إجمالي المحقق', v: fmtPct(pct(o.nC, o.ach)), p: true },
     { k: 'الشحنات المنفذة', v: fmtNum(o.den) },
-    { k: 'اجمالي التأجيلات', v: fmtNum(o.delays) },
     { k: 'المحقق من أول مرة (عدد)', v: fmtNum(o.nC) },
     { k: 'إجمالي المحقق (محسوب)', v: fmtNum(Math.round(o.ach)) }
   ];
-}
-
-function renderRatesCard(){
-  var o = computeRates(selected);
-  var card = el('section', 'card wide' + (o.has ? '' : ' missing'));
-  card.id = 'ratesCard';
-
-  var head = el('div', 'cardHead');
-  var h = el('h2');
-  h.appendChild(document.createTextNode('نسب الفروع'));
-  h.appendChild(el('span', 'ratesTag', 'مفلتر بالمدى'));
-  head.appendChild(h);
-  head.appendChild(el('span', 'chev'));
-  card.appendChild(head);
-
-  var body = el('div', 'cardBody');
-  body.appendChild(el('div', 'note', 'كل نسبة = مجموع البسط ÷ مجموع المقام على صفوف المدى المختار — مش متوسط للنسب.'));
-  card.appendChild(body);
-
-  if (!o.inTab || !o.has) {
-    var zr = el('ul', 'metrics');
-    ['نسبة التحقيق', 'نسبة التسليم', 'نسبة الالغاء', 'نسبة التأجيل', 'الشحنات المنفذة', 'اجمالي التأجيلات'].forEach(function(k){
-      var zli = el('li');
-      zli.appendChild(el('span', 'k', k));
-      zli.appendChild(el('span', 'v', /نسبة/.test(k) ? fmtPct(0) : fmtNum(0)));
-      zr.appendChild(zli);
-    });
-    body.appendChild(zr);
-  } else {
-    var pw = prevWindow();
-    var prevO = pw ? withRange(pw.from, pw.to, function(){ return computeRates(selected); }) : null;
-    var prevOk = !!(prevO && prevO.has);
-    var items = [
-      { k: 'نسبة التحقيق', cur: pct(o.nE, o.den), prv: prevOk ? pct(prevO.nE, prevO.den) : null, pct: true, p: true },
-      { k: 'نسبة التسليم', cur: pct(o.nF, o.den), prv: prevOk ? pct(prevO.nF, prevO.den) : null, pct: true, p: true },
-      { k: 'نسبة الالغاء', cur: pct(o.nI, o.den), prv: prevOk ? pct(prevO.nI, prevO.den) : null, pct: true, p: true },
-      { k: 'نسبة التأجيل', cur: pct(o.delays, o.den), prv: prevOk ? pct(prevO.delays, prevO.den) : null, pct: true, p: true },
-      { k: 'نسبة المحقق من أول مرة من إجمالي المنفذ', cur: pct(o.nC, o.den), prv: prevOk ? pct(prevO.nC, prevO.den) : null, pct: true, p: true },
-      { k: 'نسبة المحقق من أول مرة من إجمالي المحقق', cur: pct(o.nC, o.ach), prv: prevOk ? pct(prevO.nC, prevO.ach) : null, pct: true, p: true },
-      { k: 'الشحنات المنفذة', cur: o.den, prv: prevOk ? prevO.den : null },
-      { k: 'اجمالي التأجيلات', cur: o.delays, prv: prevOk ? prevO.delays : null },
-      { k: 'المحقق من أول مرة (عدد)', cur: o.nC, prv: prevOk ? prevO.nC : null },
-      { k: 'إجمالي المحقق (محسوب)', cur: Math.round(o.ach), prv: prevOk ? Math.round(prevO.ach) : null }
-    ];
-    var ul = el('ul', 'metrics');
-    items.forEach(function(m){
-      var li = el('li');
-      var kk = el('span', 'k', m.k);
-      var ds = deltaSpan(m.pct ? pctDelta(m.cur, m.prv) : numDelta(m.cur, m.prv));
-      if (ds) kk.appendChild(ds);
-      li.appendChild(kk);
-      if (m.cur === null || m.cur === undefined || isNaN(m.cur)) m.cur = 0;
-      else li.appendChild(el('span', 'v' + (m.p ? ' pct' : ''), m.pct ? fmtPct(m.cur) : fmtNum(m.cur)));
-      var pn = pctNote(m.k, m.cur);
-      if (pn) li.appendChild(pn);
-      ul.appendChild(li);
-    });
-    body.appendChild(ul);
-    if (pw) body.appendChild(el('div', 'rngNote', 'المقارنة بالفترة السابقة: ' + prevLabel(pw) + (prevOk ? (Object.keys(prevO.days).length < pw.len ? ' (فيها ' + Object.keys(prevO.days).length + ' يوم من ' + pw.len + ' بس)' : '') : ' — مفيش داتا للفترة دي')));
-    var nDays = Object.keys(o.days).length;
-    body.appendChild(el('div', 'rngNote', 'المدى: ' + rangeLabelText() + ' · ' + nDays + ' يوم · ' + o.rows + ' صف للفرع'));
-    if (o.noAch > 0) {
-      body.appendChild(el('div', 'rngNote', 'النسبة السادسة محسوبة من ' + o.achRows + ' صف من ' + o.rows + ' (في ' + o.noAch + ' صف النسبة الأصلية ناقصة).'));
-    }
-  }
-
-  if (isCollapsed('rates')) card.classList.add('collapsed');
-  head.addEventListener('click', function(){
-    var nowClosed = !card.classList.contains('collapsed');
-    card.classList.toggle('collapsed', nowClosed);
-    setCollapsed('rates', nowClosed);
-  });
-  return card;
 }
 
  
@@ -1004,6 +1719,39 @@ function setFieldBounds(inp, bd){
   if (y > hi) hi = y;
   if (hi) inp.max = dateStr(hi);
 }
+ 
+function fmtUpdated(iso){
+  if (!iso) return 'آخر تحديث: غير متاح';
+  var p = String(iso).split(' ');
+  var d = (p[0] || '').split('-');
+  var t = (p[1] || '').split(':');
+  if (d.length < 3) return 'آخر تحديث: ' + iso;
+  var label = (+d[2]) + ' ' + (MONTHS[+d[1] - 1] || '') + ' ' + d[0];
+  if (t.length >= 2) {
+    var h = +t[0], m = t[1];
+    var suffix = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    label += '، ' + h12 + ':' + m + ' ' + suffix;
+  }
+  return 'آخر تحديث للبيانات: ' + label;
+}
+
+function fmtUpdated(iso){
+  if (!iso) return 'آخر تحديث: غير متاح';
+  var p = String(iso).split(' ');
+  var d = (p[0] || '').split('-');
+  var t = (p[1] || '').split(':');
+  if (d.length < 3) return 'آخر تحديث: ' + iso;
+  var label = (+d[2]) + ' ' + (MONTHS[+d[1] - 1] || '') + ' ' + d[0];
+  if (t.length >= 2) {
+    var h = +t[0], m = t[1];
+    var suffix = h < 12 ? 'ص' : 'م';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    label += '، ' + h12 + ':' + m + ' ' + suffix;
+  }
+  return 'آخر تحديث للبيانات: ' + label;
+}
+
 function periodBounds(){
   if (P && P.rates && P.rates.ok && P.rates.min && P.rates.max) return { lo: P.rates.min, hi: P.rates.max };
   return dataBounds();
@@ -1155,120 +1903,6 @@ function collapseWire(card, key){
   });
 }
 
-function renderFineCard(kind){
-  var isB = kind === 'b';
-  var o = computeFine(kind, selected);
-  var src = F && F[kind];
-  var card = el('section', 'card' + (o.has ? '' : ' missing'));
-
-  var head = el('div', 'cardHead');
-  var h = el('h2');
-  h.appendChild(document.createTextNode(isB ? 'غرامات الفروع' : 'غرامات الكباتن'));
-  h.appendChild(el('span', 'ratesTag', 'House Rules'));
-  head.appendChild(h);
-  head.appendChild(el('span', 'chev'));
-  card.appendChild(head);
-
-  var body = el('div', 'cardBody');
-  body.appendChild(el('div', 'note', isB
-    ? 'المصدر: BRANCHES HOUSE RULES — الغرامات المطبقة واللي اترد منها.'
-    : 'المصدر: CAPTAINS HOUSE RULES — الغرامات المطبقة واللي اترد منها.'));
-  card.appendChild(body);
-
-  if (!src || !src.ok || !o.inTab || !o.has) {
-    var zf = el('ul', 'metrics');
-    ['غرامات مطبقة (عدد)', 'إجمالي قيمة الغرامات', 'غرامات مردودة (عدد)', 'قيمة الغرامات المردودة'].forEach(function(k){
-      var zli = el('li');
-      zli.appendChild(el('span', 'k', k));
-      zli.appendChild(el('span', 'v', /قيمة/.test(k) ? fmtNum(0) + ' ج.م' : fmtNum(0)));
-      zf.appendChild(zli);
-    });
-    body.appendChild(zf);
-  } else {
-    var pw = prevWindow();
-    var prevO = pw ? withRange(pw.from, pw.to, function(){ return computeFine(kind, selected); }) : null;
-    var prevOk = !!(prevO && prevO.has);
-    var ul = el('ul', 'metrics');
-    [['غرامات مطبقة (عدد)', o.cnt, prevOk ? prevO.cnt : null],
-     ['إجمالي قيمة الغرامات', o.val, prevOk ? prevO.val : null],
-     ['غرامات مردودة (عدد)', o.refCnt, prevOk ? prevO.refCnt : null],
-     ['قيمة الغرامات المردودة', o.refVal, prevOk ? prevO.refVal : null]].forEach(function(p){
-      var li = el('li');
-      var kk = el('span', 'k', p[0]);
-      var ds = deltaSpan(numDelta(p[1], p[2]));
-      if (ds) kk.appendChild(ds);
-      li.appendChild(kk);
-      li.appendChild(el('span', 'v', (/قيمة/.test(p[0]) ? (fmtNum(p[1]) + ' ج.م') : fmtNum(p[1]))));
-      ul.appendChild(li);
-    });
-    body.appendChild(ul);
-    if (pw) body.appendChild(el('div', 'rngNote', 'المقارنة بالفترة السابقة: ' + prevLabel(pw) + (prevOk ? (Object.keys(prevO.days).length < pw.len ? ' (فيها ' + Object.keys(prevO.days).length + ' يوم من ' + pw.len + ' بس)' : '') : ' — مفيش داتا للفترة دي')));
-    if (o.revCnt > 0) body.appendChild(el('div', 'rngNote', 'تحت المراجعة (مش مردودة): ' + fmtNum(o.revCnt)));
-    body.appendChild(el('div', 'rngNote', 'المدى: ' + rangeLabelText() + ' · ' + Object.keys(o.days).length + ' يوم'));
-  }
-
-  collapseWire(card, kind === 'b' ? 'fineb' : 'finec');
-  return card;
-}
-
-function renderExcCard(){
-  var o = computeExc(selected);
-  var card = el('section', 'card' + (o.ok && o.any ? '' : ' missing'));
-
-  var head = el('div', 'cardHead');
-  var h = el('h2');
-  h.appendChild(document.createTextNode('الاستثناءات'));
-  h.appendChild(el('span', 'ratesTag', 'مفلتر بالمدى'));
-  head.appendChild(h);
-  head.appendChild(el('span', 'chev'));
-  card.appendChild(head);
-
-  var body = el('div', 'cardBody');
-  body.appendChild(el('div', 'note', 'المصدر: ملف «مراقبة آداء الفروع» — تاب اخطاء الفروع. المقبولة = «استثناء» في تصنيف الخطأ، المرفوضة = «غرامة».'));
-  card.appendChild(body);
-
-  if (!o.ready) {
-    body.appendChild(el('div', 'rngNote', 'بيحسب…'));
-  } else if (!o.ok) {
-    body.appendChild(el('div', 'note', o.err === 'net' || o.err === 'noserver'
-      ? 'تعذر تحميل الاستثناءات — جرّب زرار «تحديث».'
-      : 'الفرع ده مش موجود في ملف مراقبة آداء الفروع.'));
-    body.appendChild(el('div', 'note', 'مفيش طلبات استثناء في المدى: ' + rangeLabelText()));
-    var ze = el('ul', 'metrics');
-    ['عدد الاستثناءات المقبولة', 'عدد الأيام', 'عدد الاستثناءات المرفوضة'].forEach(function(k){
-      var zli = el('li');
-      zli.appendChild(el('span', 'k', k));
-      zli.appendChild(el('span', 'v', fmtNum(0)));
-      ze.appendChild(zli);
-    });
-    body.appendChild(ze);
-  } else {
-    var pw = prevWindow();
-    var prevO = pw ? withRange(pw.from, pw.to, function(){ return computeExc(selected); }) : null;
-    var prevOk = !!(prevO && prevO.ok && prevO.any);
-    var nDays = Object.keys(o.days).length;
-    var pDays = prevOk ? Object.keys(prevO.days).length : null;
-    var ul = el('ul', 'metrics');
-    [['عدد الاستثناءات المقبولة', o.cnt, prevOk ? prevO.cnt : null],
-     ['عدد الأيام', nDays, pDays],
-     ['عدد الاستثناءات المرفوضة', o.rej, prevOk ? prevO.rej : null]].forEach(function(p){
-      var li = el('li');
-      var kk = el('span', 'k', p[0]);
-      var ds = deltaSpan(numDelta(p[1], p[2]));
-      if (ds) kk.appendChild(ds);
-      li.appendChild(kk);
-      li.appendChild(el('span', 'v', fmtNum(p[1])));
-      ul.appendChild(li);
-    });
-    body.appendChild(ul);
-    if (pw) body.appendChild(el('div', 'rngNote', 'المقارنة بالفترة السابقة: ' + prevLabel(pw) + (prevOk ? (Object.keys(prevO.days).length < pw.len ? ' (فيها ' + Object.keys(prevO.days).length + ' يوم من ' + pw.len + ' بس)' : '') : ' — مفيش داتا للفترة دي')));
-    body.appendChild(el('div', 'rngNote', 'المدى: ' + rangeLabelText()));
-  }
-
-  collapseWire(card, 'exc2');
-  return card;
-}
-
  
 function d2dt(k){ return new Date(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100); }
 function dt2d(d){ return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
@@ -1301,7 +1935,6 @@ var DELTA_GREEN_WHEN = {
   'نسبة المحقق من أول مرة من إجمالي المنفذ': 'up',
   'نسبة المحقق من أول مرة من إجمالي المحقق': 'up',
   'الشحنات المنفذة': 'up',
-  'اجمالي التأجيلات': 'down',
   'المحقق من أول مرة (عدد)': 'up',
   'إجمالي المحقق (محسوب)': 'up',
   'عدد غرامات الفرع': 'down',
@@ -1363,33 +1996,9 @@ function numChange(cur, prv){
   return { dir: Math.abs(ch) < 0.05 ? 'flat' : (ch > 0 ? 'up' : 'down'), val: Math.abs(ch).toFixed(1) + '%' };
 }
 
-function pctDelta(cur, prv){
-  if (cur === null || cur === undefined || isNaN(cur)) return null;
-  if (prv === null || prv === undefined || isNaN(prv)) return null;
-  var d = cur - prv;
-  if (Math.abs(d) < 0.005) return { txt: 'زي الفترة السابقة (كان ' + fmtPct(prv) + ')', cls: 'flat' };
-  return { txt: (d > 0 ? '+' : '-') + Math.abs(d).toFixed(1) + ' نقطة (كان ' + fmtPct(prv) + ')', cls: d > 0 ? 'up' : 'down' };
-}
 
-function numDelta(cur, prv){
-  if (cur === null || cur === undefined || isNaN(cur)) return null;
-  if (prv === null || prv === undefined || isNaN(prv)) return null;
-  if (prv === 0 || cur === 0) return { txt: '—', cls: 'flat' };
-  var ch = (cur - prv) / prv * 100;
-  if (Math.abs(ch) < 0.05) return { txt: 'زي الفترة السابقة (كان ' + fmtNum(prv) + ')', cls: 'flat' };
-  return { txt: (ch > 0 ? 'أعلى ' : 'أقل ') + Math.abs(ch).toFixed(1) + '% (كان ' + fmtNum(prv) + ')', cls: ch > 0 ? 'up' : 'down' };
-}
 
-function deltaSpan(d){
-  if (!d) return null;
-  var e = el('em', 'dlt ' + (d.cls || 'flat'), d.txt);
-  return e;
-}
 
-function prevLabel(pw){
-  if (!pw) return '';
-  return dateLabel(pw.from) + ' – ' + dateLabel(pw.to);
-}
 
 function renderRangeBox(){
   var box = el('section', 'range');
@@ -1452,6 +2061,17 @@ function onRangeChange(){
   if (lo && t < lo) { t = lo; notes.push('النهاية قبل أول يوم فيه بيانات (' + dateLabel(dateNum(lo)) + ')'); }
   if (hi && t > hi) { t = hi; notes.push('النهاية بعد آخر يوم فيه بيانات (' + dateLabel(dateNum(hi)) + ')'); }
   if (f > t) { var x = f; f = t; t = x; notes.push('التاريخين كانوا مقلوبين'); }
+  var span = (function (a2, b2) {
+    var y1 = Math.floor(a2 / 10000), m1 = Math.floor(a2 / 100) % 100, d1 = a2 % 100;
+    var y2 = Math.floor(b2 / 10000), m2 = Math.floor(b2 / 100) % 100, d2 = b2 % 100;
+    return (new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000;
+  })(f, t);
+  if (span > 730) {
+    var y3 = Math.floor(f / 10000) + 1, m3 = Math.floor(f / 100) % 100, d3 = f % 100;
+    var cut = y3 * 10000 + m3 * 100 + d3;
+    notes.push('المدى أطول من سنتين فاتقصّر لسنة');
+    t = cut > t ? t : cut;
+  }
   RANGE.from = f; RANGE.to = t; RANGE.mode = 'custom';
   RANGE.warn = notes.length ? ('المدى اتظبط من ' + dateLabel(dateNum(wantF)) + ' – ' + dateLabel(dateNum(wantT)) + ' لـ ' + dateLabel(dateNum(f)) + ' – ' + dateLabel(dateNum(t)) + ' — ' + notes.join(' · ')) : '';
   rangeSave();
@@ -1565,91 +2185,7 @@ function setCollapsed(id, on){
   try { localStorage.setItem(collapsedKey(), JSON.stringify(l)); } catch (e) {}
 }
 
-function renderCard(tab){
-  var data = tabData(tab.id, selected);
-  var card = el('section', 'card' + (data ? '' : ' missing') + (tab.id === 'comp' && data ? ' wide' : ''));
-
-  var head = el('div', 'cardHead');
-  var h = el('h2');
-  h.appendChild(document.createTextNode(tab.title));
-  head.appendChild(h);
-  head.appendChild(el('span', 'chev'));
-  card.appendChild(head);
-
-  var body = el('div', 'cardBody');
-  body.appendChild(el('div', 'note', tab.note || ''));
-  card.appendChild(body);
-
-  if (!data) {
-    var zul = el('ul', 'metrics');
-    (tab.metrics || []).forEach(function(m){
-      var zli = el('li');
-      zli.appendChild(el('span', 'k', m.label));
-      zli.appendChild(el('span', 'v', fmtNum(0) + (m.kind === 'money' ? ' ج.م' : '')));
-      zul.appendChild(zli);
-    });
-    body.appendChild(zul);
-  } else if (tab.id === 'comp' && data.rows && data.rows.length) {
-    var ul = el('ul', 'metrics');
-    (tab.metrics || []).forEach(function(m){
-      var li = el('li');
-      li.appendChild(el('span', 'k', m.label));
-      li.appendChild(el('span', 'v', fmtNum(data[m.key])));
-      ul.appendChild(li);
-    });
-    body.appendChild(ul);
-
-    var table = el('table');
-    var cg = el('colgroup');
-    cg.appendChild(el('col', 'cReason'));
-    cg.appendChild(el('col', 'cCount'));
-    cg.appendChild(el('col', 'cAmount'));
-    table.appendChild(cg);
-    var thead = el('thead');
-    var hr = el('tr');
-    ['السبب', 'عدد', 'المبلغ'].forEach(function(t){ hr.appendChild(el('th', null, t)); });
-    thead.appendChild(hr);
-    table.appendChild(thead);
-    var tb = el('tbody');
-    data.rows.forEach(function(r){
-      var tr = el('tr');
-      tr.appendChild(el('td', null, r[0]));
-      tr.appendChild(el('td', 'num', fmtNum(r[1])));
-      tr.appendChild(el('td', 'num', fmtNum(r[2])));
-      tb.appendChild(tr);
-    });
-    table.appendChild(tb);
-    var tf = el('tfoot');
-    var fr = el('tr');
-    fr.appendChild(el('td', null, 'الإجمالي'));
-    fr.appendChild(el('td', 'num', fmtNum(data.n)));
-    fr.appendChild(el('td', 'num', fmtNum(data.sum)));
-    tf.appendChild(fr);
-    table.appendChild(tf);
-    body.appendChild(table);
-  } else {
-    var list = el('ul', 'metrics');
-    (tab.metrics || []).forEach(function(m){
-      var v = data[m.key];
-      var li = el('li');
-      li.appendChild(el('span', 'k', m.label));
-      li.appendChild(el('span', 'v', fmtNum((v === null || v === undefined || isNaN(v)) ? 0 : v)));
-      list.appendChild(li);
-    });
-    body.appendChild(list);
-  }
-
-  if (isCollapsed(tab.id)) card.classList.add('collapsed');
-  head.addEventListener('click', function(){
-    var nowClosed = !card.classList.contains('collapsed');
-    card.classList.toggle('collapsed', nowClosed);
-    setCollapsed(tab.id, nowClosed);
-  });
-  return card;
-}
-
  
-var FAKE_IDS = ['tj', 'lg', 'th', 'ne'];
 var fakeIdx = {};
 
 function fakeBranch(id, name) {
@@ -1700,6 +2236,11 @@ var LEADER_MONEY = {
 
 function isPctLabel(k){ return String(k).indexOf('نسبة') === 0; }
 
+function numFmt(n){
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return (Math.round(n * 100) / 100).toLocaleString('en-US');
+}
+
 function leaderMetrics(name){
   var out = {};
   var o = computeRates(name);
@@ -1707,11 +2248,12 @@ function leaderMetrics(name){
     out['نسبة التحقيق'] = pct(o.nE, o.den);
     out['نسبة التسليم'] = pct(o.nF, o.den);
     out['نسبة الالغاء'] = pct(o.nI, o.den);
-    out['نسبة التأجيل'] = pct(o.delays, o.den);
+    out['نسبة التأجيل'] = o.delays;
+    out['__delayTxt'] = numFmt(o.delays) + ' من ' + numFmt(o.den) + ' شحنة';
+    out['__delayDen'] = o.den;
     out['نسبة المحقق من أول مرة من إجمالي المنفذ'] = pct(o.nC, o.den);
     out['نسبة المحقق من أول مرة من إجمالي المحقق'] = pct(o.nC, o.ach);
     out['الشحنات المنفذة'] = o.den;
-    out['اجمالي التأجيلات'] = o.delays;
     out['المحقق من أول مرة (عدد)'] = o.nC;
     out['إجمالي المحقق (محسوب)'] = Math.round(o.ach);
   }
@@ -1750,6 +2292,19 @@ function leaderMetrics(name){
   return out;
 }
 
+function dataNames(){
+  var seen = {}, list = [];
+  ['delay', 'comp', 'ship'].forEach(function (t) {
+    var d = (P.data || {})[t] || {};
+    for (var n in d) if (d.hasOwnProperty(n)) {
+      var k = String(n).replace(/\s+/g, ' ').trim();
+      if (!k || seen[k] || branchExcluded(k)) continue;
+      seen[k] = 1; list.push(k);
+    }
+  });
+  return list;
+}
+
 function leaderBranchList(){
   var seen = {}, list = [];
   function add(n){
@@ -1759,6 +2314,10 @@ function leaderBranchList(){
     seen[n] = 1; list.push(n);
   }
   (allNames || []).forEach(add);
+  ['delay', 'comp', 'ship'].forEach(function (t) {
+    var d = (P.data || {})[t] || {};
+    for (var n2 in d) if (d.hasOwnProperty(n2)) add(n2);
+  });
   if (P.rates && P.rates.branches) P.rates.branches.forEach(add);
   if (P.fines) ['b', 'c'].forEach(function(k){ if (P.fines[k] && P.fines[k].branches) P.fines[k].branches.forEach(add); });
   if (P.fakes && P.fakes.src) for (var fid in P.fakes.src) { if (P.fakes.src[fid] && P.fakes.src[fid].branches) P.fakes.src[fid].branches.forEach(add); }
@@ -1788,7 +2347,10 @@ function computeLeaders(){
     groups[dir].push(k);
     best[k] = { v: null, who: [] };
   });
-  var names = leaderBranchList();
+  var TABSET = {};
+  (P.tabs || []).forEach(function (t) { (t.metrics || []).forEach(function (m) { TABSET[m.label] = 1; }); });
+  var names = dataNames();
+  var K = { rows: 0, rowBranches: 0, delay: 0, delayBr: 0, comp: 0, compN: 0, lost: 0, lostBr: 0, noAch: 0 };
   for (var i = 0; i < names.length; i++) {
     var m = leaderMetrics(names[i]);
     for (var k in best) {
@@ -1796,63 +2358,35 @@ function computeLeaders(){
       var val = m[k];
       if (val === null || val === undefined || isNaN(val)) continue;
       var b = best[k];
-      if (b.v === null || val > b.v) { b.v = val; b.who = [names[i]]; }
+      if (b.v === null || val > b.v) { b.v = val; b.who = [names[i]]; b.txt = (k === 'نسبة التأجيل') ? (m['__delayTxt'] || '') : ''; b.den = (k === 'نسبة التأجيل') ? m['__delayDen'] : null; }
       else if (val === b.v && b.who.indexOf(names[i]) < 0) b.who.push(names[i]);
     }
+    var o = computeRates(names[i]);
+    if (o.inTab) { K.rows += o.rows; if (o.rows > 0) K.rowBranches++; }
+    if (!(o.inTab && o.has)) K.noAch++;
+    var dv = m['عدد إبلاغات التأجيل'];
+    if (typeof dv === 'number' && !isNaN(dv)) { K.delay += dv; if (dv > 0) K.delayBr++; }
+    var cv = m['إجمالي التعويضات'];
+    if (typeof cv === 'number' && !isNaN(cv)) { K.comp += cv; K.compN += (+m['عدد بنود التعويض'] || 0); }
+    var lv = m['عدد المرتجعات المفقودة'];
+    if (typeof lv === 'number' && !isNaN(lv)) { K.lost += lv; if (lv > 0) K.lostBr++; }
   }
-  LEADERS = { key: key, groups: groups, best: best };
-  return LEADERS;
-}
-
-function renderLeaders(){
-  if (!P || !P.rates) return null;
-  var L;
-  try { L = computeLeaders(); } catch (e) { return null; }
-  var wrap = document.createElement('div');
-  [['up', 'أفضل معدلات أداء'], ['down', 'أسوأ معدلات أداء']].forEach(function(g){
-    var card = el('section', 'card wide');
-    var head = el('div', 'cardHead');
-    var h = el('h2');
-    h.appendChild(document.createTextNode(g[1]));
-    head.appendChild(h);
-    card.appendChild(head);
-    var body = el('div', 'cardBody');
-    var tbl = el('table', 'blk lead' + (g[0] === 'down' ? ' bad' : ''));
-    var thead = document.createElement('thead');
-    var hr = document.createElement('tr');
-    hr.appendChild(el('th', 'c1', 'الترتيب'));
-    hr.appendChild(el('th', 'c2', 'البيان'));
-    hr.appendChild(el('th', 'c3', 'الفرع'));
-    hr.appendChild(el('th', 'c4', 'القيمة'));
-    thead.appendChild(hr);
-    tbl.appendChild(thead);
-    var tb = document.createElement('tbody');
-    L.groups[g[0]].forEach(function(k, i){
-      var b = L.best[k];
-      var tr = document.createElement('tr');
-      tr.appendChild(el('td', 'r', String(i + 1)));
-      tr.appendChild(el('td', 'k', k));
-      var who = b.who || [];
-      var tdW = el('td', 'b');
-      var box = el('span', 'bchips');
-      if (who.length) {
-        who.slice(0, 6).forEach(function(nm){ box.appendChild(el('span', 'bchip', nm)); });
-        if (who.length > 6) box.appendChild(el('span', 'bchip', '+' + (who.length - 6)));
-      } else {
-        box.appendChild(el('span', 'bchip', '—'));
+  for (var kk in best) {
+    if (best.hasOwnProperty(kk) && best[kk].v === 0) { best[kk].v = null; best[kk].who = []; }
+  }
+  var whole = [];
+  ['down', 'up'].forEach(function (g2) {
+    groups[g2] = groups[g2].filter(function (k2) {
+      if (!TABSET[k2]) return true;
+      var b2 = best[k2] || {};
+      if (b2.v !== null && b2.v !== undefined && !isNaN(b2.v)) {
+        whole.push({ k: k2, v: b2.v, who: b2.who || [] });
       }
-      tdW.appendChild(box);
-      tr.appendChild(tdW);
-      var vt = (b.v === null || b.v === undefined) ? '—' : (isPctLabel(k) ? fmtPct(b.v) : fmtNum(b.v));
-      tr.appendChild(el('td', 'v', vt));
-      tb.appendChild(tr);
+      return false;
     });
-    tbl.appendChild(tb);
-    body.appendChild(tbl);
-    card.appendChild(body);
-    wrap.appendChild(card);
   });
-  return wrap;
+  LEADERS = { key: key, groups: groups, best: best, kpi: K, whole: whole };
+  return LEADERS;
 }
 
  
@@ -1872,6 +2406,10 @@ function renderBranchBlock(){
   card.appendChild(body);
 
   var tbl = el('table', 'blk');
+  var thead = document.createElement('thead');
+  thead.className = 'srOnly';
+  thead.innerHTML = '<tr><th scope="col">المؤشر</th><th scope="col">القيمة</th><th scope="col">التغير</th></tr>';
+  tbl.appendChild(thead);
   var tbody = document.createElement('tbody');
   tbl.appendChild(tbody);
   body.appendChild(tbl);
@@ -1879,7 +2417,12 @@ function renderBranchBlock(){
   function addRow(label, node, ch){
     var tr = document.createElement('tr');
     var tdK = el('td', 'k');
-    tdK.textContent = label;
+    var dir0 = (typeof DELTA_GREEN_WHEN !== 'undefined') ? DELTA_GREEN_WHEN[label] : '';
+    if (dir0 === 'down' || dir0 === 'up') {
+      tdK.innerHTML = '<span class="rail ' + (dir0 === 'down' ? 'rd' : 'gn') + '"></span>' + label;
+    } else {
+      tdK.textContent = label;
+    }
     tr.appendChild(tdK);
     var tdV = el('td', 'v' + (node && node.className && node.className.indexOf('pct') >= 0 ? ' pct' : ''));
     tdV.appendChild(node);
@@ -1903,11 +2446,11 @@ function renderBranchBlock(){
    
   var o = computeRates(selected);
   if (!o.inTab || !o.has) {
-    ['نسبة التحقيق', 'نسبة التسليم', 'نسبة الالغاء', 'نسبة التأجيل',
+    ['نسبة التحقيق', 'نسبة التسليم', 'نسبة الالغاء',
      'نسبة المحقق من أول مرة من إجمالي المنفذ', 'نسبة المحقق من أول مرة من إجمالي المحقق'].forEach(function(k){
       addRow(k, pctNode(0));
     });
-    ['الشحنات المنفذة', 'اجمالي التأجيلات', 'المحقق من أول مرة (عدد)', 'إجمالي المحقق (محسوب)'].forEach(function(k){
+    ['الشحنات المنفذة', 'عدد مرات التأجيل', 'المحقق من أول مرة (عدد)', 'إجمالي المحقق (محسوب)'].forEach(function(k){
       addRow(k, numNode(0));
     });
   } else {
@@ -1919,16 +2462,17 @@ function renderBranchBlock(){
       { k: 'نسبة التحقيق', cur: pct(o.nE, o.den), prv: prevOk ? pct(prevO.nE, prevO.den) : null, p: true },
       { k: 'نسبة التسليم', cur: pct(o.nF, o.den), prv: prevOk ? pct(prevO.nF, prevO.den) : null, p: true },
       { k: 'نسبة الالغاء', cur: pct(o.nI, o.den), prv: prevOk ? pct(prevO.nI, prevO.den) : null, p: true },
-      { k: 'نسبة التأجيل', cur: pct(o.delays, o.den), prv: prevOk ? pct(prevO.delays, prevO.den) : null, p: true },
       { k: 'نسبة المحقق من أول مرة من إجمالي المنفذ', cur: pct(o.nC, o.den), prv: prevOk ? pct(prevO.nC, prevO.den) : null, p: true },
       { k: 'نسبة المحقق من أول مرة من إجمالي المحقق', cur: pct(o.nC, o.ach), prv: prevOk ? pct(prevO.nC, prevO.ach) : null, p: true },
       { k: 'الشحنات المنفذة', cur: o.den, prv: prevOk ? prevO.den : null },
-      { k: 'اجمالي التأجيلات', cur: o.delays, prv: prevOk ? prevO.delays : null },
+      { k: 'عدد مرات التأجيل', cur: o.delays, prv: prevOk ? prevO.delays : null, note: 'من ' + numFmt(o.den) + ' شحنة' },
       { k: 'المحقق من أول مرة (عدد)', cur: o.nC, prv: prevOk ? prevO.nC : null },
       { k: 'إجمالي المحقق (محسوب)', cur: Math.round(o.ach), prv: prevOk ? Math.round(prevO.ach) : null }
     ].forEach(function(m){
-      addRow(m.k, m.p ? pctNode(m.cur) : numNode(m.cur),
-        (m.p ? pctChange(m.cur, m.prv) : numChange(m.cur, m.prv)));
+      if (m.txt) { addRow(m.k, el('span', 'v', m.txt)); return; }
+      var vn = m.p ? pctNode(m.cur) : numNode(m.cur);
+      if (m.note) vn.appendChild(el('span', 'note', m.note));
+      addRow(m.k, vn, (m.p ? pctChange(m.cur, m.prv) : numChange(m.cur, m.prv)));
     });
   }
 
@@ -2061,6 +2605,7 @@ function render(q, fromClick){
   selected = '';
   syncToolbar();
   out.innerHTML = '';
+  if (activeTab !== 'branches') document.body.classList.remove('dashWide');
   if (fromClick) {
     var hh = hashBuild(activeTab, q || '');
     if (location.hash !== hh) {
@@ -2071,39 +2616,49 @@ function render(q, fromClick){
   var hasAnyRange = (P.rates && P.rates.ok) || (F && F.ok);
   var typed = String(q || '').trim();
   if (!typed) {
-    if (hasAnyRange) out.appendChild(renderRangeBox());
-    var lw = renderLeaders();
-    if (lw) { out.appendChild(lw); return; }
-    var e = el('div', 'empty', 'اكتب أو اختار اسم فرع من الليستة عشان يطلعلك تقريره.');
-    out.appendChild(e);
+    var dhost = el('div', 'dash');
+    out.appendChild(dhost);
+    DASH.render(dhost);
     return;
   }
 
   var canon = findBranch(typed);
 
   if (!canon) {
-    var near = nearNames(typed, false);
-    var w = el('div', 'warn');
-    w.appendChild(el('strong', null, 'مفيش فرع بالاسم ده في الشيت.'));
-    if (near && near.length) {
-      w.appendChild(document.createElement('br'));
-      w.appendChild(document.createTextNode('لو الاسم مكتوب بصيغة تانية، شوف الأسماء القريبة تحت.'));
+    if (window.DASH) {
+      document.body.classList.add('dashWide');
+      var dh = el('div', 'dash');
+      out.appendChild(dh);
+      DASH.render(dh);
+      DASH.noMatch('مفيش فرع بالاسم أو الكود ده.');
     }
-    out.appendChild(w);
-    var nb = renderNear(near, typed);
-    if (nb) out.appendChild(nb);
     return;
   }
 
   selected = canon;
   syncToolbar();
+  if (window.DASH) { document.body.classList.add('dashWide'); DASH.shell(); }
   try {
     var hh2 = hashBuild(activeTab, canon);
     if (location.hash !== hh2) history.pushState({ b: canon, t: activeTab }, '', hh2);
   } catch (e3) {}
 
   var totalSrc = P.tabs.length + ((P.rates && P.rates.ok) ? 1 : 0) + 3;
+  var realOut = out;
+  var dhost = el('div', 'dash');
+  out.appendChild(dhost);
+  if (window.DASH) dhost.appendChild(DASH.bar());
+  out = dhost;
+
   var head = el('div', 'branchHead');
+  var backBtn = document.createElement('button');
+  backBtn.type = 'button'; backBtn.className = 'backBtn'; backBtn.textContent = '→ رجوع';
+  backBtn.addEventListener('click', function () {
+    var q = document.getElementById('q');
+    if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }
+    render('', true);
+  });
+  head.appendChild(backBtn);
   var left = el('div');
   left.appendChild(el('div', 'name', canon));
   var nTabs = tabsOf(canon).length;
@@ -2123,6 +2678,7 @@ function render(q, fromClick){
 
   var nb2 = renderNear(nearNames(canon, true), canon, true);
   if (nb2) out.appendChild(nb2);
+  out = realOut;
 }
 
  
@@ -2277,6 +2833,10 @@ function buildExportNode(){
 
   var body = document.createElement('div');
   Array.prototype.forEach.call(out.children, function(ch){ body.appendChild(ch.cloneNode(true)); });
+  /* الصورة بتقرير الفرع بس: نشيل خانة البحث وشرائح المدى وخانات التاريخ قبل التصوير */
+  Array.prototype.forEach.call(
+    body.querySelectorAll('.picker, .pickerSec, .bar, .seg, .dfield, .bfield, .bHint, .rangeTop, .rRow, .quick, .rSum, .rChip'),
+    function(n){ if (n.parentNode) n.parentNode.removeChild(n); });
   var rb = body.querySelector('.range');
   if (rb) {
     var rl = document.createElement('div');
@@ -2323,11 +2883,6 @@ function downloadBlob(blob, filename){
   setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
 }
 
-function pctNote(k, v){
-  if (!k || String(k).indexOf('نسبة التأجيل') !== 0) return null;
-  if (v === null || v === undefined || isNaN(v) || v <= 100) return null;
-  return el('em', 'dlt flat', 'التأجيل عدد إبلاغات مش شحنات، فممكن يعدي ١٠٠٪');
-}
 
 function toast(msg){
   var t = document.getElementById('toastEl');
@@ -2857,6 +3412,18 @@ function renderCaptains(){
     note: (bd.lo && bd.hi && daysIncl(bd.lo, bd.hi) < 7) ? ('المتاح دلوقتي ' + dateLabel(bd.lo) + (dateLabel(bd.lo) === dateLabel(bd.hi) ? '' : (' – ' + dateLabel(bd.hi))) + ' — البيانات بتتوسّع مع سحب باقي الأيام.') : ''
   }));
 
+  var anyCap = false;
+  for (var ci = 0; ci < c.names.length; ci++) { var aa = capAgg(c.names[ci], f, t); if (aa && aa.n) { anyCap = true; break; } }
+  if (!anyCap) {
+    box.appendChild(rangeEmptyCard(function(){
+      var last = bd.hi ? dateStr(bd.hi) : CAP.to;
+      CAP.from = last; CAP.to = last; CAP.mode = 'custom';
+      try { saveUiState(); } catch (e1) {}
+      renderCaptains();
+    }, bd.hi ? dateStr(bd.hi) : ''));
+    return;
+  }
+
   var top10 = el('section', 'card');
   var th = el('div', 'cardHead');
   th.appendChild(el('div', 'cardTitle', 'أفضل ١٠ كباتن — على مستوى الجمهورية'));
@@ -3071,7 +3638,7 @@ updatePeriodLbl();
 setUpdatedLbl();
 var bl = document.getElementById('builtLbl');
 if (bl) bl.textContent = BUILD_AT ? ('الصفحة اتبنت ' + BUILD_AT) : '';
-document.getElementById('verLbl').textContent = BUILD_VER || P.version || '';
+document.getElementById('verLbl').textContent = (BUILD_VER ? BUILD_VER + ' · ' : '') + (P.version || '');
 
 var dl = document.getElementById('branchList');
 allNames.forEach(function(n){
@@ -3500,7 +4067,7 @@ setTimeout(warmHeavy, 400);
       "tr{page-break-inside:avoid}" +
       ".ft{margin-top:10px;padding-top:6px;border-top:1px solid #e3dcf7;font-size:9.5px;color:#8b8598;display:flex;justify-content:space-between}" +
       "h2{font-size:12px;color:#3b1d6e;margin:14px 0 6px}" +
-      "</style></head><body>" +
+      "</style>\n</head><body>" +
       '<div class="hd"><div><h1>' + esc(model.title) + "</h1><div class=\"sub\">" + esc(model.subtitle || "") + "</div></div>" +
       '<div class="brand">' + esc(model.brand || "Ops. Excellence") + "</div></div>" +
       '<div class="meta">' + info + "</div>" +
@@ -3829,10 +4396,10 @@ setTimeout(warmHeavy, 400);
     if (!root || !window.PageExport) return false;
     if (root.querySelector('.expBtns')) return false;
     if (!root.querySelector('table')) return false;
-    var period = periodText(root);
     var b = PageExport.buttons({
       file: title,
       model: function () {
+        var period = periodText(root);
         return PageExport.model(root, {
           title: title,
           subtitle: period,
@@ -4095,6 +4662,10 @@ function buildData(from, to) {
   labels.length = 0;
   Array.prototype.push.apply(labels, kept);
 
+  /* the strip counts every task with a result: label rows + the outcome-only ones */
+  const labelOk = labels.reduce(function (s2, x) { return s2 + (x.ok || 0); }, 0);
+  const labelNo = labels.reduce(function (s2, x) { return s2 + (x.no || 0); }, 0);
+
   const un = {};
   Object.keys(cur.emp).forEach(function (k) { if (cur.emp[k].untagged) un[RAW.employees[+k]] = cur.emp[k].untagged; });
   const teU = topOf(un);
@@ -4152,7 +4723,13 @@ function buildData(from, to) {
 
   return {
     period: { cur: arRange(from, to), prev: pr ? arRange(pr[0], pr[1]) : null },
-    range: { from: from, to: to, prevFrom: pr ? pr[0] : null, prevTo: pr ? pr[1] : null, whole: cur.whole, months: cur.months },
+    range: { from: from, to: to, prevFrom: pr ? pr[0] : null, prevTo: pr ? pr[1] : null, whole: cur.whole, months: cur.months,
+             monthsText: (function () {
+               var o = [], d = new Date(from + 'T00:00:00Z'), e = new Date(to + 'T00:00:00Z');
+               d.setUTCDate(1);
+               while (d <= e && o.length < 24) { o.push(d.toISOString().slice(0, 7)); d.setUTCMonth(d.getUTCMonth() + 1); }
+               return o.map(arMonth).join(' + ');
+             })() },
     totalTasks: cur.totals.tasks,
     classTasks: classTasks,
     prevTasks: prev ? prev.totals.tasks : null,
@@ -4167,8 +4744,8 @@ function buildData(from, to) {
     outcomeOnlyOk: cur.totals.oMust,
     outcomeOnlyNo: cur.totals.oGhair,
     outcomeOnlyPrev: prev ? (prev.totals.oMust + prev.totals.oGhair) : null,
-    ok: cur.totals.oMust,
-    no: cur.totals.oGhair,
+    ok: labelOk + cur.totals.oMust,
+    no: labelNo + cur.totals.oGhair,
     labels: labels,
     people: people,
     defaultPerson: 0,
@@ -4196,7 +4773,6 @@ function head(d){
 `;
 }
 
-const CAL = '<svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="9" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M1 4.6h10M4 1v2M8 1v2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
 const MAG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="3.4" stroke="currentColor" stroke-width="1.3"/><path d="M7.6 7.6L10.5 10.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
 
 function dm(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
@@ -4205,14 +4781,14 @@ function filters(searchHtml){
   var defs = [['today','اليوم'],['7','آخر ٧ أيام'],['30','آخر ٣٠ يوم'],['month','الشهر كامل']];
   var segs = defs.map(function(p){ return '<div class="s' + (S.mode===p[0]?' on':'') + '" data-seg="' + p[0] + '">' + p[1] + '</div>'; }).join('');
   var months = DATA.range.months;
-  var noteRange = DATA.range.whole ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
+  var noteRange = (DATA.range.whole || !months.length) ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
   return '<div class="filters">' +
     '<div class="seg">' + segs + '</div>' +
     '<div class="range">' +
       '<span class="lbl">من</span>' +
-      '<label class="dfield"><span class="dval" id="f-from-v">' + dm(S.from) + '</span><input class="dt" type="date" id="f-from" value="' + S.from + '" min="' + RAW.period.from + '" max="' + RAW.period.to + '"></label>' +
+      '<label class="dfield"><span class="dval" id="f-from-v">' + dm(S.from) + '</span><input class="dt" type="date" id="f-from" value="' + S.from + '" min="' + RAW.period.from + '" max="' + TODAY_ISO + '"></label>' +
       '<span class="lbl">إلى</span>' +
-      '<label class="dfield"><span class="dval" id="f-to-v">' + dm(S.to) + '</span><input class="dt" type="date" id="f-to" value="' + S.to + '" min="' + RAW.period.from + '" max="' + RAW.period.to + '"></label>' +
+      '<label class="dfield"><span class="dval" id="f-to-v">' + dm(S.to) + '</span><input class="dt" type="date" id="f-to" value="' + S.to + '" min="' + RAW.period.from + '" max="' + TODAY_ISO + '"></label>' +
     '</div>' + (searchHtml||'') +
   '</div>' + noteRange;
 }
@@ -4274,6 +4850,7 @@ function screenA(d){
   <div class="wrap">
     ${filters(`${pickHTML(null)}
       <div class="hint">اكتب الاسم في القايمة واختار الموظف — بيفتحلك كارت أدائه.</div>`)}
+    <div class="kpiNote">نسب التصنيف محسوبة على الشهر كامل — ${d.range.monthsText || "مفيش شهور في المدى"}</div>
     <div class="kpis two">
       <div class="krow">
         <div class="kpi"><div class="k">له نوع</div><div class="v num">${AR(d.typed)}<small>${AR(d.labelCount)} تصنيف</small></div></div>
@@ -4500,15 +5077,30 @@ function render(){
 }
 /* ---- live range state ---- */
 const LAST_DAY = RAW.days[RAW.days.length - 1];
+const TODAY_ISO = new Date().toISOString().slice(0, 10);
 const STATE = { mode: 'custom', from: DATA.range.from, to: DATA.range.to };
 function setRange(from, to, mode){
   if (from < RAW.period.from) from = RAW.period.from;
-  if (to > RAW.period.to) to = RAW.period.to;
+  var todayIso = new Date().toISOString().slice(0, 10);
+  if (to > todayIso) to = todayIso;
+  if (from > todayIso) from = todayIso;
   if (from > to) { var x = from; from = to; to = x; }
   STATE.mode = mode; STATE.from = from; STATE.to = to;
   DATA = buildData(from, to);
   render();
 }
+function arDay(iso){ var p2 = iso.split('-'); return ARD(+p2[2]) + ' ' + MN[+p2[1]-1] + ' ' + ARD(p2[0]); }
+function renderEmpty(){
+  var app = document.getElementById('app'); if (!app) return;
+  app.innerHTML = head(DATA) + '<div class="wrap">' + filters('') +
+    '<div class="card" style="text-align:center;padding:30px 18px">' +
+      '<div style="font-size:16px;font-weight:800;color:#3B1D6E;margin-bottom:8px">مفيش بيانات لليوم ده</div>' +
+      '<div style="font-size:12.5px;color:#6B6B85;line-height:1.8">آخر يوم فيه بيانات: ' + arDay(LAST_DAY) + '</div>' +
+      '<button type="button" data-jump="last" style="margin-top:16px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#6d28d9;border:0;border-radius:10px;padding:10px 20px;cursor:pointer">آخر يوم فيه بيانات</button>' +
+    '</div></div>';
+}
+var __renderBase = render;
+render = function(){ if (DATA && DATA.totalTasks === 0) { renderEmpty(); return; } __renderBase(); };
 function lastN(n){ var to = LAST_DAY; return [addDays(to, -(n - 1)), to]; }
 document.addEventListener('click', function(ev){
   var el = ev.target.closest ? ev.target.closest('[data-seg]') : null;
@@ -4518,6 +5110,11 @@ document.addEventListener('click', function(ev){
   else if (k === '7') { var r = lastN(7); setRange(r[0], r[1], '7'); }
   else if (k === '30') { var r2 = lastN(30); setRange(r2[0], r2[1], '30'); }
   else if (k === 'month') { var m = RAW.months[RAW.months.length - 1]; setRange(m + '-01', m + '-31', 'month'); }
+});
+document.addEventListener('click', function(ev){
+  var j = ev.target.closest ? ev.target.closest('[data-jump="last"]') : null;
+  if (!j) return;
+  setRange(LAST_DAY, LAST_DAY, 'today');
 });
 document.addEventListener('change', function(ev){
   if (!ev.target || (ev.target.id !== 'f-from' && ev.target.id !== 'f-to')) return;
