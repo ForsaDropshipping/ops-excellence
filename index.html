@@ -318,9 +318,7 @@ body.dashWide .dash .card{border-radius:10px}
     if (nav && hero.parentNode) hero.parentNode.insertBefore(nav, hero.nextSibling);
     var tb = document.getElementById('toolbar');
     var exp = document.getElementById('exportBtn');
-    var copy = document.getElementById('copyBtn');
     if (meta) {
-      if (copy) meta.insertBefore(copy, meta.firstChild);
       if (exp) meta.insertBefore(exp, meta.firstChild);
       hero.appendChild(meta);
     }
@@ -333,42 +331,6 @@ body.dashWide .dash .card{border-radius:10px}
       pdB.type = 'button'; pdB.setAttribute('data-act', 'pdf'); pdB.textContent = 'تصدير PDF';
       menu.insertBefore(pdB, menu.firstChild);
       menu.insertBefore(xlB, menu.firstChild);
-      menu.addEventListener('click', function (ev) {
-        var b2 = ev.target.closest ? ev.target.closest('button[data-act]') : null;
-        if (!b2 || !window.PageExport) return;
-        var act2 = b2.getAttribute('data-act');
-        var onBranch = (typeof selected !== 'undefined' && selected);
-        if (act2 === 'csv' && !onBranch) {
-          try {
-            var csv = (window.DASH && DASH.modelToCsv) ? DASH.modelToCsv(DASH.exportModel()) : '';
-            if (!csv) throw new Error('empty');
-            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'النسب العامة.csv');
-            if (typeof toast === 'function') toast('ملف CSV نزل');
-          } catch (eC) { if (typeof toast === 'function') toast('تعذر تجهيز الملف'); }
-          return;
-        }
-        if (act2 === 'link') {
-          if (!onBranch) {
-            if (typeof toast === 'function') toast('اختار فرع الأول — الرابط بيتعمل للفرع المفتوح');
-            return;
-          }
-          var href = location.href.split('#')[0] +
-            ((typeof hashBuild === 'function') ? hashBuild('branches', selected) : ('#b=' + encodeURIComponent(selected)));
-          try {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(href).then(function () { if (typeof toast === 'function') toast('رابط الفرع اتنسخ'); },
-                function () { if (typeof toast === 'function') toast('النسخ مش متاح — انسخ الرابط من شريط العنوان'); });
-            } else if (typeof toast === 'function') toast('النسخ مش متاح — انسخ الرابط من شريط العنوان');
-          } catch (eL) {}
-          return;
-        }
-        if (act2 !== 'xlsx' && act2 !== 'pdf') return;
-        try {
-          var m = DASH.exportModel();
-          if (act2 === 'xlsx') PageExport.saveXlsx(m, 'النسب العامة.xlsx');
-          else PageExport.openPrint(m);
-        } catch (eX) {}
-      });
       exp.addEventListener('click', function () {
         requestAnimationFrame(function () {
           if (menu.hidden) return;
@@ -1310,7 +1272,6 @@ body.dashWide .dash .card{border-radius:10px}
   <section class="toolbar" id="toolbar" hidden>
     <div class="tbRow">
       <button class="tbMain" id="exportBtn" type="button">تصدير</button>
-      <button class="tbAlt" id="copyBtn" type="button">نسخ النص</button>
     </div>
     <div class="menu" id="exportMenu" hidden>
       <button type="button" data-act="png">صورة PNG للتقرير</button>
@@ -3283,10 +3244,141 @@ function syncToolbar(){
   if (menu) menu.hidden = true;
 }
 
+/* ---------- تصدير بيتبع التاب والاختيار والمدى ---------- */
+function exportTabInfo(){
+  var tab = (typeof activeTab === 'string' && activeTab) ? activeTab : 'branches';
+  if (tab === 'captains') {
+    return { tab: 'captains', scope: document.getElementById('paneCap'), title: 'أداء الكباتن',
+             entity: String((typeof CAP !== 'undefined' && CAP.q) || '').trim(),
+             from: (typeof CAP !== 'undefined' ? CAP.from : ''), to: (typeof CAP !== 'undefined' ? CAP.to : '') };
+  }
+  if (tab === 'team') {
+    var p2 = document.getElementById('paneTeam');
+    var sh = p2 && p2.shadowRoot;
+    var ent = '', f1 = '', t1 = '';
+    try {
+      var lbl = sh && sh.querySelector('.pick-f .t');
+      var s2 = lbl ? String(lbl.textContent || '').trim() : '';
+      if (s2 && s2.indexOf('ابحث') !== 0 && s2.indexOf('اختار') !== 0) ent = s2;
+      var fi = sh && sh.querySelector('#f-from'), ti = sh && sh.querySelector('#f-to');
+      if (fi && fi.value) f1 = fi.value;
+      if (ti && ti.value) t1 = ti.value;
+    } catch (e0) {}
+    return { tab: 'team', scope: sh || p2, title: 'أداء فريق العمل', entity: ent, from: f1, to: t1 };
+  }
+  return { tab: 'branches', scope: (document.querySelector('.dash') || document.getElementById('out')),
+           title: 'أداء الفروع',
+           entity: (typeof selected !== 'undefined' && selected) ? selected : '',
+           from: (typeof RANGE !== 'undefined' ? RANGE.from : ''), to: (typeof RANGE !== 'undefined' ? RANGE.to : '') };
+}
+function exportDmy(iso){
+  var p = String(iso || '').split('-');
+  if (p.length === 3 && p[0].length === 4) return p[2] + '/' + p[1] + '/' + p[0];
+  return String(iso || '');
+}
+function exportPeriodText(t){
+  if (!t || !t.from || !t.to) return '';
+  return exportDmy(t.from) + ' إلى ' + exportDmy(t.to);
+}
+function exportTitleOf(t){ return t.title + (t.entity ? ' — ' + t.entity : ''); }
+function exportFileName(t, ext){
+  var bits = [t.title];
+  if (t.entity) bits.push(t.entity);
+  var per = exportPeriodText(t).replace(/\//g, '-');
+  if (per) bits.push(per.replace(/\s+إلى\s+/, ' — '));
+  var name = bits.join(' — ').replace(/[\\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return name + '.' + ext;
+}
+function exportStamp(){
+  try { return new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  catch (e) { return new Date().toISOString().slice(0, 16).replace('T', ' '); }
+}
+function exportInfoRows(t){
+  var per = exportPeriodText(t);
+  return [['التاب', t.title], ['الكيان', t.entity || 'كل اللي في التاب'], ['المدى', per || 'المدى المعروض'], ['اتولد في', exportStamp()]];
+}
+/* الكباتن مش جداول على الشاشة، فهنصدّر نفس أرقام الكروت في جدول واحد */
+function captainsExportModel(t){
+  var c = (P && P.cap) || null;
+  if (!c || !c.ok) return null;
+  var rg = capRange(), f = rg[0], tt = rg[1];
+  var idx = capFineMap();
+  var q = norm(CAP.q || '');
+  var rows = [];
+  (c.names || []).forEach(function(nm){
+    var d = (c.data || {})[nm] || {};
+    var hit = !q || norm(nm).indexOf(q) >= 0;
+    if (!hit && d.codes && CAP.q) {
+      for (var i = 0; i < d.codes.length; i++) if (String(d.codes[i]).indexOf(String(CAP.q).trim()) === 0) { hit = true; break; }
+    }
+    if (!hit) return;
+    var a = capAgg(nm, f, tt);
+    if (!a || !a.n) return;
+    var fin = capFine(nm, idx, f, tt);
+    var achN = a.del + a.rp + a.rs;
+    rows.push({
+      nm: nm, n: a.n,
+      ach: fmtPct2(capPct(achN, a.n)), del: fmtPct2(capPct(a.del, a.n)), canc: fmtPct2(capPct(a.canc, a.n)),
+      cnt: fin.cnt, val: fmtN2(fin.val), rp: a.rp, rs: a.rs,
+      br: (d.br || []).slice(0, 3).join(' · ') || '—', gov: d.gov || '—'
+    });
+  });
+  return {
+    title: exportTitleOf(t), subtitle: exportPeriodText(t), brand: 'Ops. Excellence',
+    info: exportInfoRows(t), note: '',
+    sheets: [{
+      name: 'الكباتن',
+      columns: [
+        { key: 'nm', label: 'الكابتن', width: 26 }, { key: 'n', label: 'الشحنات', width: 10 },
+        { key: 'ach', label: 'نسبة التحقيق', width: 12 }, { key: 'del', label: 'نسبة التسليم', width: 12 },
+        { key: 'canc', label: 'نسبة الإلغاء', width: 12 }, { key: 'cnt', label: 'غرامات مطبقة (عدد)', width: 12 },
+        { key: 'val', label: 'قيمة الغرامات', width: 12 }, { key: 'rp', label: 'مرتجع مدفوع', width: 10 },
+        { key: 'rs', label: 'على الراسل', width: 10 }, { key: 'br', label: 'الفرع', width: 22 },
+        { key: 'gov', label: 'المحافظة', width: 14 }
+      ],
+      rows: rows
+    }],
+    source: 'Ops. Excellence — ' + exportTitleOf(t), stamp: 'قراءة بس من بيانات الصفحة'
+  };
+}
+function exportModelFor(t){
+  if (t.tab === 'captains') {
+    var cm = null;
+    try { cm = captainsExportModel(t); } catch (eC) {}
+    if (cm && cm.sheets && cm.sheets[0] && cm.sheets[0].rows.length) return cm;
+  }
+  return PageExport.model(t.scope, {
+    title: exportTitleOf(t),
+    subtitle: exportPeriodText(t),
+    info: exportInfoRows(t),
+    source: 'Ops. Excellence — ' + exportTitleOf(t),
+    stamp: 'قراءة بس من بيانات الصفحة'
+  });
+}
+function runExport(act){
+  if (!window.PageExport) return;
+  if (act !== 'xlsx' && act !== 'pdf' && act !== 'csv') return;
+  var t;
+  try { t = exportTabInfo(); } catch (e0) { t = null; }
+  if (!t || !t.scope) { toast('التاب مش جاهز للتصدير'); return; }
+  var m;
+  try { m = exportModelFor(t); } catch (e1) { toast('تعذر تجهيز الملف'); return; }
+  if (!m || !m.sheets || !m.sheets.length) { toast('مفيش بيانات تتصدّر في التاب ده'); return; }
+  try {
+    if (act === 'xlsx') { PageExport.saveXlsx(m, exportFileName(t, 'xlsx')); toast('ملف Excel نزل'); }
+    else if (act === 'pdf') { PageExport.openPrint(m); }
+    else {
+      var csv = (window.DASH && DASH.modelToCsv) ? DASH.modelToCsv(m) : '';
+      if (!csv) throw new Error('empty');
+      downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), exportFileName(t, 'csv'));
+      toast('ملف CSV نزل');
+    }
+  } catch (e2) { toast('تعذر تجهيز الملف'); }
+}
+
 function wireExport(){
   var btn = document.getElementById('exportBtn');
   var menu = document.getElementById('exportMenu');
-  var copy = document.getElementById('copyBtn');
   var share = document.getElementById('shareItem');
   if (!btn || !menu) return;
   btn.addEventListener('click', function(){ menu.hidden = !menu.hidden; });
@@ -3296,11 +3388,10 @@ function wireExport(){
     menu.hidden = true;
     var act = b.getAttribute('data-act');
     if (act === 'png') doPng();
-    else if (act === 'csv') doCsv();
     else if (act === 'share') doShare();
     else if (act === 'link') copyBranchLink();
+    else runExport(act);
   });
-  if (copy) copy.addEventListener('click', copyText);
   var rf = document.getElementById('refreshBtn');
   if (rf) rf.addEventListener('click', function(ev){
     try { saveUiState(); } catch (e) {}
