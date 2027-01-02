@@ -4290,6 +4290,34 @@ function teamRange(){
   return [f, t];
 }
 
+var GATE_KEY = 'turbo_gate3';
+function gateRead(){
+  try { var o = JSON.parse(localStorage.getItem(GATE_KEY) || 'null'); if (o && o.k) return String(o.k); } catch (e) {}
+  return '';
+}
+function gateSave(k){
+  try { localStorage.setItem(GATE_KEY, JSON.stringify({ k: String(k), at: Date.now() })); } catch (e) {}
+}
+function gateClear(){
+  try { localStorage.removeItem(GATE_KEY); } catch (e) {}
+}
+/* بيتأكد من الكود مع السيرفر قبل ما يفتح — عشان لو الكود اتغير الجهاز يرجع يقفل */
+function gateUnlock(k, onOk, onFail){
+  var cb = '__turboUnlock' + Date.now() + Math.floor(Math.random() * 1000);
+  var done = false;
+  window[cb] = function(r){
+    if (done) return; done = true;
+    try { delete window[cb]; } catch (e) {}
+    if (r && r.ok && r.g) { TEAMTOK = String(r.g); try { TOKEN = TEAMTOK; } catch (e2) {} onOk(); }
+    else { onFail(false); }
+  };
+  var base = APP_URL || APP_FALLBACK_URL;
+  var sc = document.createElement('script');
+  sc.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'api=unlock&k=' + encodeURIComponent(k) + '&cb=' + cb + '&r=' + Date.now();
+  sc.onerror = function(){ if (done) return; done = true; try { delete window[cb]; } catch (e) {} onFail(true); };
+  document.body.appendChild(sc);
+}
+
 function gateCard(box, msg){
   var card = el('div', 'gateCard');
   card.appendChild(el('b', 'gateTitle', 'تاب «أداء الفريق» مقفول'));
@@ -4321,6 +4349,8 @@ function gateCard(box, msg){
         TEAMTOK = String(r.g);
         try { TOKEN = TEAMTOK; } catch (e2) {}
         TEAMWAIT = false; btn.disabled = false; err.textContent = '';
+        TEAM.gateState = '';
+        gateSave(k);
         teamFetch();
       } else {
         fail('الكود غلط — جرّب تاني.');
@@ -4363,7 +4393,37 @@ function renderTeam(){
   if (!box) return;
   box.innerHTML = '';
   if (!TEAMTOK && TOKEN) TEAMTOK = String(TOKEN);
-  if (!TEAMTOK) { gateCard(box, ''); return; }
+  if (!TEAMTOK) {
+    var savedK = gateRead();
+    if (savedK && TEAM.gateState !== 'bad') {
+      if (TEAM.gateState === 'checking') {
+        var lwC = el('div', 'paneEmpty');
+        lwC.appendChild(el('b', null, 'أداء الفريق'));
+        lwC.appendChild(document.createTextNode('بنتأكد من الكود…'));
+        box.appendChild(lwC);
+        return;
+      }
+      TEAM.gateState = 'checking';
+      box.innerHTML = '';
+      var lwD = el('div', 'paneEmpty');
+      lwD.appendChild(el('b', null, 'أداء الفريق'));
+      lwD.appendChild(document.createTextNode('بنتأكد من الكود…'));
+      box.appendChild(lwD);
+      gateUnlock(savedK, function(){
+        TEAM.gateState = '';
+        try { updateTabHero(); } catch (eG1) {}
+        renderTeam();
+      }, function(isNet){
+        if (isNet) { TEAM.gateState = ''; renderTeam(); return; }
+        TEAM.gateState = 'bad';
+        gateClear();
+        renderTeam();
+      });
+      return;
+    }
+    gateCard(box, TEAM.gateState === 'bad' ? 'الكود اتغير — اكتب الكود الجديد عشان تفتح التاب.' : '');
+    return;
+  }
   /* البيانات بقت من السيرفر بالكود — مفيش أي نسخة منها جوّه الصفحة */
   if (!TEAM.data) {
     var lw = el('div', 'paneEmpty');
