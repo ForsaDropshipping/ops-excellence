@@ -5496,6 +5496,12 @@ function inMonths(mi, from, to) {
   const m = RAW.months[mi];
   return (m + "-01") <= to && (m + "-31") >= from;
 }
+/* تصنيف باليوم لو الداتا بتوفره، وإلا نرجع للشهر */
+const HAS_LABEL_DAY = Array.isArray(RAW.labelEmployeeDay) && RAW.labelEmployeeDay.length > 0;
+const HAS_BRANCH_DAY = Array.isArray(RAW.labelBranchDay) && RAW.labelBranchDay.length > 0;
+const HAS_UNTAGGED_DAY = Array.isArray(RAW.untaggedDay) && RAW.untaggedDay.length > 0;
+const HAS_OUTCOME_DAY = Array.isArray(RAW.outcomeOnlyDay) && RAW.outcomeOnlyDay.length > 0;
+function inDays(di, from, to) { const d = RAW.days[di]; return d >= from && d <= to; }
 function prevRange(from, to) {
   const len = daysBetween(from, to) + 1;
   const pTo = addDays(from, -1);
@@ -5530,12 +5536,12 @@ function compute(from, to) {
     }
     if (r[4]) { totals.done += r[4]; cell(r[1]).done += r[4]; }
   });
-  RAW.untagged.forEach(function (r) {
-    if (!inMonths(r[0], from, to)) return;
+  (HAS_UNTAGGED_DAY ? RAW.untaggedDay : RAW.untagged).forEach(function (r) {
+    if (!(HAS_UNTAGGED_DAY ? inDays(r[0], from, to) : inMonths(r[0], from, to))) return;
     totals.untagged += r[2]; cell(r[1]).untagged += r[2];
   });
-  RAW.outcomeOnly.forEach(function (r) {
-    if (!inMonths(r[0], from, to)) return;
+  (HAS_OUTCOME_DAY ? RAW.outcomeOnlyDay : RAW.outcomeOnly).forEach(function (r) {
+    if (!(HAS_OUTCOME_DAY ? inDays(r[0], from, to) : inMonths(r[0], from, to))) return;
     totals.oMust += r[2]; totals.oGhair += r[3];
     cell(r[1]).oMust += r[2]; cell(r[1]).oGhair += r[3];
   });
@@ -5544,8 +5550,8 @@ function compute(from, to) {
     if (!lab[k]) lab[k] = { c: 0, ok: 0, no: 0, emp: {}, br: {} };
     return lab[k];
   }
-  RAW.labelEmployee.forEach(function (r) {
-    if (!inMonths(r[0], from, to)) return;
+  (HAS_LABEL_DAY ? RAW.labelEmployeeDay : RAW.labelEmployee).forEach(function (r) {
+    if (!(HAS_LABEL_DAY ? inDays(r[0], from, to) : inMonths(r[0], from, to))) return;
     const L = lcell(r[1]);
     L.c += r[3]; L.ok += r[4]; L.no += r[5];
     const e = RAW.employees[r[2]];
@@ -5554,8 +5560,8 @@ function compute(from, to) {
     const nm = RAW.labels[r[1]];
     c.labels[nm] = (c.labels[nm] || 0) + r[3];
   });
-  RAW.labelBranch.forEach(function (r) {
-    if (!inMonths(r[0], from, to)) return;
+  (HAS_BRANCH_DAY ? RAW.labelBranchDay : RAW.labelBranch).forEach(function (r) {
+    if (!(HAS_BRANCH_DAY ? inDays(r[0], from, to) : inMonths(r[0], from, to))) return;
     const L = lcell(r[1]);
     const b = RAW.branches[r[2]];
     L.br[b] = (L.br[b] || 0) + r[3];
@@ -5691,7 +5697,8 @@ function buildData(from, to) {
 
   /* classification numbers are month-granular, so their denominator is the tasks in those whole months */
   let classTasks = 0;
-  RAW.employeeMonth.forEach(function (r) { if (inMonths(r[0], from, to)) classTasks += r[2]; });
+  if (HAS_LABEL_DAY) classTasks = cur.totals.tasks;
+  else RAW.employeeMonth.forEach(function (r) { if (inMonths(r[0], from, to)) classTasks += r[2]; });
   if (!classTasks) classTasks = cur.totals.tasks;
   const typed = classTasks - cur.totals.untagged - cur.totals.oMust - cur.totals.oGhair;
   const labelRows = labels.reduce(function (s, x) { return s + (x.l === "بدون تصنيف" ? 0 : x.c); }, 0);
@@ -5729,6 +5736,7 @@ function buildData(from, to) {
 
   return {
     period: { cur: arRange(from, to), prev: pr ? arRange(pr[0], pr[1]) : null },
+    hasDayLabels: HAS_LABEL_DAY,
     range: { from: from, to: to, prevFrom: pr ? pr[0] : null, prevTo: pr ? pr[1] : null, whole: cur.whole, months: cur.months,
              monthsText: (function () {
                var o = [], d = new Date(from + 'T00:00:00Z'), e = new Date(to + 'T00:00:00Z');
@@ -5789,7 +5797,7 @@ function filters(searchHtml){
   var defs = [['today','اليوم'],['7','آخر 7 أيام'],['30','آخر 30 يوم'],['month','الشهر كامل']];
   var segs = defs.map(function(p){ return '<div class="s' + (S.mode===p[0]?' on':'') + '" data-seg="' + p[0] + '">' + p[1] + '</div>'; }).join('');
   var months = DATA.range.months;
-  var noteRange = (DATA.range.whole || !months.length) ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
+  var noteRange = (DATA.range.whole || !months.length || DATA.hasDayLabels) ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
   return '<div class="filters">' +
     (searchHtml||'') +
     '<div class="seg">' + segs + '</div>' +
