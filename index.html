@@ -220,6 +220,16 @@ body.dashWide .dash .card{border-radius:10px}
     if (v === null || v === undefined || isNaN(v)) return '—';
     return (typeof isPctLabel === 'function' && isPctLabel(k)) ? fmtPct(v) : fmt(v);
   }
+  function droppedText(n) {
+    if (n === 1) return 'مؤشر واحد مالوش بيانات في المدى ده اتشال من الجدول.';
+    if (n === 2) return 'مؤشرين مالهمش بيانات في المدى ده اتشالوا من الجدول.';
+    return count(n) + ' مالهاش بيانات في المدى ده اتشالوا من الجدول.';
+  }
+  function rowCountText(n) {
+    if (n === 1) return 'صف واحد';
+    if (n === 2) return 'صفين';
+    return n + (n >= 3 && n <= 10 ? ' صفوف' : ' صف');
+  }
   function count(n) {
     if (n === 1) return 'مؤشر واحد';
     if (n === 2) return 'مؤشران';
@@ -561,7 +571,7 @@ body.dashWide .dash .card{border-radius:10px}
 
     var allTime = group('كل الفترة', 'الشيت مابيفلترش بالتاريخ');
     allTime.appendChild(tile('فروع في الشيت', a.branches == null ? '—' : fmt(a.branches), 'بعد استبعاد الأسماء غير الفرعية'));
-    allTime.appendChild(tile('إبلاغات تأجيل', fmt(a.delay), 'على ' + fmt(a.delayBr) + ' فرعًا', true));
+    allTime.appendChild(tile('إبلاغات تأجيل مسجّلة', fmt(a.delay), 'على ' + fmt(a.delayBr) + ' فرعًا', true));
     allTime.appendChild(tile('تعويضات مصروفة', fmt(a.comp), 'ج.م · ' + fmt(a.compN) + ' بندًا', true));
     allTime.appendChild(tile('مرتجعات مفقودة', fmt(a.lost), 'على ' + fmt(a.lostBr) + ' فرعًا', true));
     /* كل مجموعة تاخد عرض عدد مربعاتها، والمربعات كلها في صف واحد */
@@ -594,7 +604,7 @@ body.dashWide .dash .card{border-radius:10px}
     if (k === 'نسبة التأجيل' && !bad) {
       txt = '<span class="num">' + numFmt(b.v) + '</span>' +
             ((b.den === null || b.den === undefined || isNaN(b.den)) ? '' :
-             '<span class="note">من ' + numFmt(b.den) + ' شحنة</span>');
+             '<span class="note">على ' + numFmt(b.den) + ' شحنة</span>');
     } else txt = bad ? '—' : val(k, b.v);
     tr.appendChild(el('td', 'val', txt));
     return tr;
@@ -640,10 +650,10 @@ body.dashWide .dash .card{border-radius:10px}
     var card = el('div', 'card');
     var head = el('div', 'card-h');
     head.appendChild(el('h2', null, 'المؤشرات — طرفا الشبكة'));
-    head.appendChild(el('span', 'sub', (L.groups.down.length + L.groups.up.length) + ' مؤشرًا · ' + periodText()));
+    head.appendChild(el('span', 'sub', count(L.groups.down.length + L.groups.up.length) + ' · ' + periodText()));
     card.appendChild(head);
     card.appendChild(el('div', 'legend', '«—» معناها مفيش بيانات للفرع في المؤشر ده، مش صفر.' +
-      (L.dropped ? ' · ' + L.dropped + ' مؤشر مالوش بيانات في المدى ده اتشال من الجدول.' : '')));
+      (L.dropped ? ' · ' + droppedText(L.dropped) : '')));
 
     var tbl = document.createElement('table');
     tbl.innerHTML = '<thead><tr><th scope="col">المؤشر</th><th scope="col">الفرع</th>' +
@@ -689,7 +699,7 @@ body.dashWide .dash .card{border-radius:10px}
     var card = el('div', 'card side');
     var head = el('div', 'card-h');
     head.appendChild(el('h2', null, 'مين بيتكرر'));
-    head.appendChild(el('span', 'sub', 'من ' + (L.groups.down.length + L.groups.up.length) + ' صف'));
+    head.appendChild(el('span', 'sub', 'من ' + rowCountText(L.groups.down.length + L.groups.up.length)));
     card.appendChild(head);
     [['الأسوأ في أكتر مؤشرات', down], ['الأفضل في أكتر مؤشرات', up]].forEach(function (blk) {
       if (!blk[1]) return;
@@ -1241,7 +1251,7 @@ var INITIAL_B = "";
 var APP_URL = "https://script.google.com/macros/s/AKfycbzmh7p74UyjWLDiVQKzLDcH91G4tzWGMbfWrs2_NaERfhNsX96ON7muBOL0qE4G5G_Gkw/exec";
 var EXC0 = "";
 var INITIAL_TAB = "";
-var BUILD_VER = "v13";
+var BUILD_VER = "v14";
 var BUILD_AT = "";
 var TOKEN = "";
  
@@ -1666,7 +1676,7 @@ function ratesMetrics(o){
     { k: 'نسبة التحقيق', v: fmtPct(pct(o.nE, o.den)), p: true },
     { k: 'نسبة التسليم', v: fmtPct(pct(o.nF, o.den)), p: true },
     { k: 'نسبة الالغاء', v: fmtPct(pct(o.nI, o.den)), p: true },
-    { k: 'عدد مرات التأجيل', v: fmtNum(o.delays) + ' من ' + fmtNum(o.den) + ' شحنة' },
+    { k: 'عدد مرات التأجيل', v: fmtNum(o.delays) + ' على ' + fmtNum(o.den) + ' شحنة' },
     { k: 'نسبة المحقق من أول مرة من إجمالي المنفذ', v: fmtPct(pct(o.nC, o.den)), p: true },
     { k: 'نسبة المحقق من أول مرة من إجمالي المحقق', v: fmtPct(pct(o.nC, o.ach)), p: true },
     { k: 'الشحنات المنفذة', v: fmtNum(o.den) },
@@ -2249,7 +2259,7 @@ function leaderMetrics(name){
     out['نسبة التسليم'] = pct(o.nF, o.den);
     out['نسبة الالغاء'] = pct(o.nI, o.den);
     out['نسبة التأجيل'] = o.delays;
-    out['__delayTxt'] = numFmt(o.delays) + ' من ' + numFmt(o.den) + ' شحنة';
+    out['__delayTxt'] = numFmt(o.delays) + ' على ' + numFmt(o.den) + ' شحنة';
     out['__delayDen'] = o.den;
     out['نسبة المحقق من أول مرة من إجمالي المنفذ'] = pct(o.nC, o.den);
     out['نسبة المحقق من أول مرة من إجمالي المحقق'] = pct(o.nC, o.ach);
@@ -2465,7 +2475,7 @@ function renderBranchBlock(){
       { k: 'نسبة المحقق من أول مرة من إجمالي المنفذ', cur: pct(o.nC, o.den), prv: prevOk ? pct(prevO.nC, prevO.den) : null, p: true },
       { k: 'نسبة المحقق من أول مرة من إجمالي المحقق', cur: pct(o.nC, o.ach), prv: prevOk ? pct(prevO.nC, prevO.ach) : null, p: true },
       { k: 'الشحنات المنفذة', cur: o.den, prv: prevOk ? prevO.den : null },
-      { k: 'عدد مرات التأجيل', cur: o.delays, prv: prevOk ? prevO.delays : null, note: 'من ' + numFmt(o.den) + ' شحنة' },
+      { k: 'عدد مرات التأجيل', cur: o.delays, prv: prevOk ? prevO.delays : null, note: 'على ' + numFmt(o.den) + ' شحنة' },
       { k: 'المحقق من أول مرة (عدد)', cur: o.nC, prv: prevOk ? prevO.nC : null },
       { k: 'إجمالي المحقق (محسوب)', cur: Math.round(o.ach), prv: prevOk ? Math.round(prevO.ach) : null }
     ].forEach(function(m){
