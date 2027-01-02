@@ -160,7 +160,7 @@ main>footer#pageFoot .fR{flex:0 0 auto;color:#8b8aa0}
   main>footer#pageFoot .fR{margin-top:4px}
 }
 /* footer */
-.dash .foot{display:flex;justify-content:space-between;gap:14px;padding:12px 2px 0;font-size:10.5px;color:#6b6980;flex-wrap:wrap}
+.dash .foot{display:none!important}
 
 :where(.dash) button:focus-visible,:where(.dash) a:focus-visible{outline:2px solid #6d28d9;outline-offset:2px}
 
@@ -1450,7 +1450,7 @@ body.teamWide main{max-width:none!important;margin:0!important;padding-left:18px
 
   <footer id="pageFoot">
     <div class="fL">
-      <span>المصدر: شيت «بيانات فروع تربو» — قراءة بس، مفيش أي تعديل على الشيت.</span>
+      <span id="footSrc">المصدر: شيت «بيانات فروع تربو» — قراءة بس، مفيش أي تعديل على الشيت.</span>
     </div>
     <div class="fR"><span id="verLbl"></span></div>
   </footer>
@@ -3739,6 +3739,9 @@ function applyTab(){
   var tb = document.getElementById('toolbar');
   if (tb && !isB) tb.hidden = true;
   if (isC) { try { renderCaptains(); } catch (e) {} }
+  try { var _fs = document.getElementById('footSrc'); if (_fs) _fs.textContent = isT
+      ? 'المصدر: بيانات أداء الفريق من السيرفر بالكود — قراءة بس، مفيش أي تعديل على الشيت.'
+      : 'المصدر: شيت «بيانات فروع تربو» — قراءة بس، مفيش أي تعديل على الشيت.'; } catch (eFS) {}
   if (isT) { try { renderTeam(); } catch (e) {} }
   if (other) {
     other.hidden = isB || isC || isT;
@@ -6036,7 +6039,6 @@ function screenA(d){
       
     </div>
     ${compareCard(d)}
-    ${teamFoot()}
   </div>`;
 }
 
@@ -6206,7 +6208,6 @@ function screenE(d, month, sel){
         '<div class="sum"><div class="s">الدرجة على مكوّنين من خمسة — زمن الحل والإنجاز والحضور لسه مش متاحين، فالترتيب مبدئي ومش نهائي. · ﹡ = صفر أخطاء مسجلة في شيت Quality</div></div>' +
         outsideLine + '</div>') : '') +
       card +
-      teamFoot() +
     '</div>';
 }
 function screenB(d, e){
