@@ -4650,7 +4650,59 @@ function teamFetch(){
   document.body.appendChild(s);
 }
 
+
+/* ---- الحضور: تاب «مواعيد حضور التيم ( من البيت )» في شيت Quality → attendance.json ---- */
+var ATT = null, ATTLOAD = false;
+function attFetch(cb){
+  if (ATT) { if (cb) { try { cb(); } catch (e) {} } return; }
+  if (ATTLOAD) return;
+  ATTLOAD = true;
+  fetch('attendance.json?r=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { ATT = (j && j.months) ? j : null; })
+    .catch(function () { ATT = null; })
+    .then(function () { ATTLOAD = false; if (cb) { try { cb(); } catch (e2) {} } });
+}
+window.__ATTGET = function () { return ATT; };
+try { attFetch(); } catch (eATT0) {}
+function attNorm(s){ return String(s || '').replace(/[\u0640\u064B-\u0652]/g, '').replace(/\s+/g, ' ').trim(); }
+var ATT_ALIAS = {
+  'اسراء ابراهيم محمد': 'اسراء ابراهيم',
+  'اسراء عصام الدين السيد': 'اسراء عصام',
+  'سمية اسامة محمد': 'سمية اسامه',
+  'شروق صلاح ابراهيم': 'شروق صلاح',
+  'محمد حسن علي': 'محمد حسن علي',
+  'ملك اسامة محمد': 'ملك اسامة',
+  'منة الله صبحي عبدالغفار': 'منة الله صبحي',
+  'امين محمد': 'امين محمد'
+};
+function attCoverage(){
+  var A = window.__ATTGET ? window.__ATTGET() : null;
+  if (!A || !A.coverage_to) return '';
+  var d = String(A.coverage_to).split('-');
+  var mns = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  return 'بيانات الحضور محدّثة حتى ' + (+d[2]) + ' ' + (mns[+d[1] - 1] || '') + ' ' + d[0];
+}
+function attMonth(month){
+  var A = window.__ATTGET ? window.__ATTGET() : null;
+  if (!A || !A.months) return null;
+  return A.months[String(month || '').slice(0, 7)] || null;
+}
+function attFor(name, month){
+  var M = attMonth(month);
+  if (!M) return null;
+  var target = ATT_ALIAS[name] || name, days = null;
+  Object.keys(M.days || {}).forEach(function (k) { if (attNorm(k) === attNorm(target)) days = M.days[k]; });
+  if (days === null || days === undefined) return null;
+  var exp = M.expected || 0;
+  return { days: days, expected: exp, pct: exp > 0 ? (days / exp) * 100 : null };
+}
 function renderTeam(){
+  if (!ATT && !ATTLOAD) attFetch(function () {
+    /* لو المستخدم فاتح شاشة التقييم مانعملش رندر تاني ونرجّعه — بنحدّث بس لو احنا على النظرة العامة */
+    try { var _b = document.getElementById('paneTeam'); var _sr = _b && _b.shadowRoot; if (_sr && _sr.querySelector('.evTable')) return; } catch (eChk) {}
+    try { renderTeam(); } catch (eA) {}
+  });
   var box = document.getElementById('paneTeam');
   if (!box) return;
   box.innerHTML = '';
@@ -6107,7 +6159,7 @@ function evalRows(month){
     var sm = timed ? mins / timed : null;
     if (!(sm !== null && isFinite(sm) && sm > 0 && sm < 1440)) sm = null;   /* الوسيط لازم يكون دقايق معقولة (أقل من يوم) */
     rows.push({ name: nm, tasks: t, solveMin: sm === null ? null : Math.round(sm), ok: ok, no: no, evaluated: ok + no,
-                qCount: qCount, qWeight: qWeight, qSeen: qSeen });
+                qCount: qCount, qWeight: qWeight, qSeen: qSeen, att: attFor(nm, month) });
   });
   return rows;
 }
@@ -6127,11 +6179,14 @@ function evalScore(rows){
     r.q = (r.eligible && r.tasks > 0) ? Math.max(0, Math.min(100, (1 - (r.qWeight / r.tasks)) * 100)) : null;
     r.vol = r.eligible ? (r.tasks / maxTasks) * 100 : null;
     r.spd = (r.eligible && r.solveMin && bestMin) ? Math.min(100, (bestMin / r.solveMin) * 100) : null;
+    /* الحضور: بيوزن بس لو الموظف عنده نسبة حضور حقيقية — اللي مالهوش بيانات مابيتأثرش ترتيبه */
+    r.attPct = (r.eligible && r.att && r.att.pct !== null) ? Math.max(0, Math.min(100, r.att.pct)) : null;
     /* الدرجة المرجّحة: مجموع (الوزن × المكوّن) ÷ مجموع أوزان المكوّنات المتاحة */
     var pairs = [];
     if (r.q !== null) pairs.push([EVAL_W.q, r.q]);
     if (r.spd !== null) pairs.push([EVAL_W.t, r.spd]);
     if (r.vol !== null) pairs.push([EVAL_W.v, r.vol]);
+    if (r.attPct !== null) pairs.push([EVAL_W.att, r.attPct]);
     var wsum = pairs.reduce(function (a, b) { return a + b[0]; }, 0);
     r.score = (r.eligible && wsum > 0) ? pairs.reduce(function (a, b) { return a + b[0] * b[1]; }, 0) / wsum : null;
     r.have = pairs.length;
@@ -6194,7 +6249,13 @@ function screenE(d, month, sel){
       comp('زمن الحل', AR(one.solveMin) + ' دقيقة', 'وسيط زمن الحل في الشهر', one.solveMin === null) +
       comp('الحجم', AR(one.tasks) + ' تاسك', 'عدد التاسكات في الشهر', !one.tasks) +
       comp('الإنجاز', '', 'Done/Assigned و Validation→Done مش موجودين في الداتا', true) +
-      comp('الحضور', '', 'مفيش أي مصدر حضور في api=team ولا في التصدير', true) +
+      (function(){
+        var a = one.att;
+        if (a && a.pct !== null) return comp('الحضور (١٥٪)', AR(a.days) + ' من ' + AR(a.expected) + ' · ' + AR(Math.round(a.pct)) + '٪', 'أيام الحضور من تاب «مواعيد حضور التيم» في شيت Quality' + (attCoverage() ? ' · ' + attCoverage() : ''), false);
+        var hasMonth = !!attMonth(month);
+        return '<div class="cmp2 miss"><div class="k">الحضور (١٥٪)</div><div class="v">—</div><div class="s">' +
+          (hasMonth ? 'مفيش بيانات حضور للموظف ده في الشهر' : 'الشهر ده مفيش فيه بيانات حضور (المصدر بيبدأ من نوفمبر ٢٠٢٦)') + '</div></div>';
+      })() +
     '</div>' +
     '<div class="note">الدرجة مرجّحة بأوزان المكوّنات (الجودة ٣٥٪ · زمن الحل ٢٠٪ · الحجم ١٥٪ · الإنجاز ١٥٪ · الحضور ١٥٪) وبتتحسب من المتاح بس (' + AR(one.have) + ' من ٥) — مش درجة نهائية لحد ما باقي المكوّنات توصل.</div>' +
     '</div>') : '';
@@ -6204,9 +6265,9 @@ function screenE(d, month, sel){
         '<label class="mpick"><span>الشهر</span><select id="evalMonth">' + opts + '</select></label></div>' +
       (showRank ? ('<div class="top3">' + top3 + '</div>') :
         ('<div class="waitCard"><b>الشاشة جاهزة — بانتظار مكوّنات التقييم</b>' +
-         '<span>الدرجة والترتيب مش هيتعرضوا غير لما يبقى فيه مكوّنين متاحين على الأقل. المتاح دلوقتي: الحجم فقط.</span></div>')) +
+         '<span>الدرجة والترتيب مش هيتعرضوا غير لما يبقى فيه مكوّنين متاحين على الأقل. المتاح دلوقتي: الجودة والحجم والحضور.</span></div>')) +
       (showRank ? ('<div class="card strip"><div class="card-h"><h2>ترتيب الفريق</h2><span class="tag">' + AR(rows.length) + ' موظف</span></div>' + table +
-        '<div class="sum"><div class="s">الدرجة على مكوّنين من خمسة — زمن الحل والإنجاز والحضور لسه مش متاحين، فالترتيب مبدئي ومش نهائي. · ﹡ = صفر أخطاء مسجلة في شيت Quality</div></div>' +
+        '<div class="sum"><div class="s">الدرجة مرجّحة بالمتاح من مكوّنات الخمسة (الجودة · الحجم · الحضور) — زمن الحل والإنجاز لسه مش متاحين، واللي مالهوش بيانات حضور وزنه مش بيتفعّل، فالترتيب مبدئي ومش نهائي. · ﹡ = صفر أخطاء مسجلة في شيت Quality' + (attCoverage() ? ' · ' + attCoverage() : '') + '</div></div>' +
         outsideLine + '</div>') : '') +
       card +
     '</div>';
