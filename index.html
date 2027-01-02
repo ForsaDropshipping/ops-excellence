@@ -3647,6 +3647,8 @@ function updateTabHero(){
             + '#app table:not(.cmpTable) thead th{padding:7px 12px!important;background:#faf9fe!important;border-bottom:1px solid #e7e4f3!important;white-space:nowrap!important;font-size:10.5px!important;font-weight:700!important;color:#6b6980!important}'
             + '#app table:not(.cmpTable) tbody td{padding:5px 12px!important;border-bottom:1px solid #f2effc!important;font-size:12.5px!important}'
             + '#app table:not(.cmpTable) tbody tr.row:nth-child(even) td{background:#fcfbff}'
+            + '#app table:not(.cmpTable) td .who{overflow:hidden!important}'
+            + '#app table:not(.cmpTable) td .who .nm{display:block!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important}'
             + '#app table.cmpTable thead th{padding:7px 12px!important;background:#faf9fe!important;border-bottom:1px solid #e7e4f3!important}'
             + '#app table.cmpTable tbody td{padding:5px 12px!important;border-bottom:1px solid #f2effc!important}'
             + '#app table.cmpTable tbody tr.row:nth-child(even) td{background:#fcfbff}'
@@ -5855,8 +5857,8 @@ function screenA(d){
     <div class="card strip">
       <div class="card-h"><h2>التاسكات حسب التصنيف</h2><span class="tag">${AR(d.labelCount)} تصنيف</span></div>
       <table>
-        <colgroup><col><col style="width:60px"><col style="width:124px">
-          <col style="width:124px"><col style="width:68px"><col style="width:68px"></colgroup>
+        <colgroup><col><col style="width:64px"><col style="width:196px">
+          <col style="width:116px"><col style="width:74px"><col style="width:74px"></colgroup>
         <thead><tr>
           <th>التصنيف</th><th class="n">العدد</th><th class="emp">أعلى موظف</th><th>أعلى فرع</th>
           <th class="n okc">مستحق</th><th class="n noc">غير مستحق</th>
