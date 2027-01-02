@@ -305,6 +305,31 @@ body.dashWide .dash .card{border-radius:10px}
   }
 
   /* ---------- header: brand, tabs, stamp, export (once) ---------- */
+
+/* هيدر موحّد: صف براند + أزرار، صف عنوان، صف آخر قراءة */
+function uniHeroLayout(){
+  var hero = document.querySelector('.hero');
+  if (!hero || hero.getAttribute('data-uni') === '1') return;
+  var brand = hero.querySelector('.brandBox');
+  var titleRow = hero.querySelector('.heroTitleRow');
+  if (!brand || !titleRow) return;
+  hero.setAttribute('data-uni', '1');
+  var top = document.createElement('div'); top.className = 'heroTop';
+  var act = document.createElement('div'); act.className = 'heroActions';
+  var exp = document.getElementById('exportBtn');
+  var ref = document.getElementById('refreshBtn');
+  hero.insertBefore(top, hero.firstChild);
+  top.appendChild(brand);
+  if (exp) act.appendChild(exp);
+  if (ref) act.appendChild(ref);
+  top.appendChild(act);
+  hero.appendChild(titleRow);
+  var metaRow = document.createElement('div'); metaRow.className = 'heroMetaRow';
+  var upd = document.getElementById('updatedLbl');
+  if (upd) metaRow.appendChild(upd);
+  hero.appendChild(metaRow);
+}
+window.uniHeroLayout = uniHeroLayout;
   DASH.shell = function () {
     var hero = document.querySelector('.hero');
     if (!hero || hero.classList.contains('hdrDone')) return;
@@ -503,13 +528,10 @@ body.dashWide .dash .card{border-radius:10px}
     bar.appendChild(seg);
 
     var mkDate = function (lbl, id, v) {
-      var l = el('label', 'fld dfield');
-      l.appendChild(document.createTextNode(lbl));
-      var i2 = document.createElement('input');
-      i2.type = 'date'; i2.id = id; i2.value = v || '';
-      i2.addEventListener('change', function () { onRangeChange(); });
-      l.appendChild(i2);
-      return l;
+      /* نفس شكل حقل التاريخ في تابات الكباتن والفريق: نص يوم/شهر/سنة فوق input مخفي */
+      var f2 = dateField(lbl, id, v, function () { onRangeChange(); });
+      try { setFieldBounds(f2.__inp, dataBounds()); } catch (eSB) {}
+      return f2;
     };
     bar.appendChild(mkDate('من', 'dFrom', RANGE.from));
     bar.appendChild(mkDate('إلى', 'dTo', RANGE.to));
@@ -776,6 +798,7 @@ body.dashWide .dash .card{border-radius:10px}
   DASH.render = function (host) {
     document.body.classList.add('dashWide');
     DASH.shell();
+    try { uniHeroLayout(); } catch (eUL) {}
     host.innerHTML = '';
     var emptyRange = (typeof rangeHasRows === 'function') ? !rangeHasRows() : false;
     var a = aggregate();
@@ -1292,6 +1315,47 @@ nav.tabs button.on{background:#6d28d9!important;border-color:#6d28d9!important;c
 #paneCap .krow .kpi .v{font-size:19px;font-weight:800;color:#141433;margin-top:3px;line-height:1.2}
 #paneCap .krow .kpi .v small{display:block;font-size:10.5px;font-weight:600;color:#8b8aa0;margin-top:2px}
 @media (max-width:820px){ #paneCap .krow .kpi{flex:1 1 calc(50% - 5px)} }
+/* header stack: brand + actions on one row, title row, then the read stamp on its own line */
+.hero .meta{display:contents!important}
+.hero #exportBtn{order:0!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;
+  margin-inline-start:auto!important;height:30px!important;line-height:1!important;white-space:nowrap!important;
+  position:static!important;box-shadow:none!important}
+.hero .meta .builtRow{order:0!important;flex:0 0 auto!important;margin:0!important}
+.hero .hRefresh{position:static!important;flex:0 0 auto!important;white-space:nowrap!important}
+.heroTitleRow{order:1!important;flex:0 0 100%!important}
+.hero #updatedLbl{order:3!important;flex:0 0 100%!important;width:100%!important;max-width:none!important;
+  margin:8px 0 0!important;font-size:10.5px!important;line-height:1.4!important;color:rgba(255,255,255,.72)!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+main{padding-top:10px!important}
+@media (max-width:820px){
+  .hero #updatedLbl{display:none!important}
+}
+/* header rows */
+.hero{flex-wrap:wrap!important;overflow:visible!important}
+.heroTop{flex:0 0 100%;display:flex;align-items:center;gap:10px;min-width:0}
+.heroActions{margin-inline-start:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.heroMetaRow{flex:0 0 100%;margin-top:8px;font-size:10.5px;line-height:1.4;color:rgba(255,255,255,.72);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .meta{display:none!important}
+.heroTitleRow{order:0!important;flex:0 0 100%!important}
+@media (max-width:820px){ .heroMetaRow{display:none!important} }
+body.dashWide .hero .hRefresh,.hero .hRefresh{background:rgba(255,255,255,.14)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.42)!important;box-shadow:none!important}
+body.dashWide .hero #exportBtn,.hero #exportBtn{background:rgba(255,255,255,.14)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.42)!important}
+body.dashWide nav.tabs,nav.tabs{background:#f4f2fb!important;box-shadow:0 2px 8px rgba(20,20,51,.10)!important;border-bottom:1px solid #e7e4f3!important}
+body.dashWide nav.tabs button,nav.tabs button{background:#fff!important;color:#5c5c78!important}
+body.dashWide nav.tabs button.on,nav.tabs button.on{background:#6d28d9!important;border-color:#6d28d9!important;color:#fff!important;box-shadow:0 6px 16px rgba(109,40,217,.22)!important}
+main{padding-top:14px!important}
+@media (min-width:821px){
+  .bar .dField .dfmt{display:none!important}
+  .bar .dField .dWrap{min-height:30px!important;padding:3px 9px!important;border-radius:8px!important;gap:6px!important;background:#fff!important}
+  .bar .dField .dV{font-size:12.5px!important}
+  .bar .dField .dLbl2{font-size:11.5px!important;color:#6b6980!important}
+  .bar .dField .dIc svg{width:13px!important;height:13px!important}
+  .bar .dField{flex:0 0 auto!important}
+  .bar{height:46px!important;overflow:visible!important}
+}
 </style>
 </head>
 <body>
@@ -2852,7 +2916,7 @@ function render(q, fromClick){
 
   selected = canon;
   syncToolbar();
-  if (window.DASH) { document.body.classList.add('dashWide'); DASH.shell(); }
+  if (window.DASH) { document.body.classList.add('dashWide'); DASH.shell(); try { uniHeroLayout(); } catch (eUL2) {} }
   try {
     var hh2 = hashBuild(activeTab, canon);
     if (location.hash !== hh2) history.pushState({ b: canon, t: activeTab }, '', hh2);
