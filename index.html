@@ -5585,12 +5585,7 @@ function screenA(d){
         <div class="kpi"><div class="k">من غير نتيجة</div><div class="v num">${AR(d.classTasks-d.ok-d.no)}<small>${pct((d.classTasks-d.ok-d.no)/d.classTasks*100)} من ${AR(d.classTasks)}</small></div></div>
       </div>
     </div>
-    <div class="note">كل تاسك في الفترة واقع في حالة واحدة من تلاتة: <b>${AR(d.typed)}</b> متصنف بنوع،
-      <b>${AR(d.outcomeOnly)}</b> عليه نتيجة من غير تصنيف، و<b>${AR(d.unclassified)}</b> من غير تصنيف خالص.
-      مجموع عمود العدد هنا <b>${AR(d.labelRows + d.unclassified + d.outcomeOnly)}</b> = ${AR(d.labelRows)} صف تصنيف + ${AR(d.unclassified)} بدون تصنيف + ${AR(d.outcomeOnly)} نتيجة بدون تصنيف. الرقم ده أعلى من إجمالي التاسكات <b>${AR(d.classTasks)}</b> بـ<b>${AR(d.labelRows - d.typed)}</b> بس، لأن ${AR(d.labelRows - d.typed)} تاسك شايل أكتر من تصنيف وبيتحسب في أكتر من صف.<br>
-      <b>النمو في التصنيفات مصدره الوسم مش زيادة شغل:</b> عدد التاسكات نزل ${pct(Math.abs((d.totalTasks/d.prevTasks-1)*100))}
-      عن يوليو–سبتمبر، و«بدون تصنيف» نزل من <b>٦٩٫٢٪</b> لـ<b>${pct1(d.unclassified/d.classTasks*100)}</b> من التاسكات
-      (${AR(d.unclassifiedPrev)} ← ${AR(d.unclassified)}).</div>
+    
 
     <div class="card strip">
       <div class="card-h"><h2>التاسكات حسب التصنيف</h2><span class="tag">${AR(d.labelCount)} تصنيف</span></div>
@@ -5608,22 +5603,7 @@ function screenA(d){
         <div class="s">${AR(d.typed)} بنوع · ${AR(d.outcomeOnly)} نتيجة بدون تصنيف · ${AR(d.unclassified)} بدون تصنيف</div>
       </div>
       <div class="mkNote">﹡ أقل من ٥ تاسكات</div>
-      <div class="fn">
-        خانتين المستحق/غير مستحق نسبتهم من عدد تاسكات الصف نفسه؛ مجموعهم ممكن يقل عن ١٠٠٪
-        لأن الباقي من غير نتيجة. النسب على مستوى الفريق في الشريط فوق.<br>
-        «—» يعني التصنيف ده مفيهوش تاج نتيجة خالص، مش صفر.<br>
-        <b>﹡</b> صف فيه أقل من ٥ تاسكات في الفترة: خانة العدد عليها العلامة، وخانتين النتيجة فيهم أعداد مش نسب —
-        نسبة على كام تاسك مش معنى.<br>
-        الجدول مقسوم تلات مجموعات: <b>شكوى كابتن</b> و<b>شكوى فرع</b> و<b>تحقيق</b>، وأي تصنيف مالوش مكان واضح
-        بيقعد في <b>غير مصنّف</b> لحد ما يتحدد.<br>
-        سبع تصنيفات مش في الجدول خلاص (بيانات غير مكتملة، غرامة، استثناء، اجتاز المراجعة، Quality، تدريب الفروع، حماية المستهلك).<br>
-        «بدون تصنيف» و«نتيجة بدون تصنيف» صفين لوحدهم تحت الجدول ومحسوبين على التاسكات:
-        <b>${AR(d.unclassified)}</b> (${pct1(d.unclassified/d.classTasks*100)}) و<b>${AR(d.outcomeOnly)}</b>.<br>
-        صفوف التصنيفات بتجمع <b>${AR(d.labelRows)}</b>، وده أكتر من ${AR(d.typed)} تاسك بنوع لأن
-        <b>${AR(d.labelRows-d.typed)}</b> تاسك عليهم أكتر من تصنيف وبيظهروا في أكتر من صف.<br>
-        مفيش عمود تغيير هنا: معظم الصفوف الفترة اللي فاتت كان فيها أقل من ١٠٠ تصنيف، والتغيير عليها ضوضاء.<br>
-        اختار موظف من القايمة فوق يفتحلك كارت أدائه.
-      </div>
+      
     </div>
     <div class="foot">${d.period.cur} · من شيت العمليات</div>
   </div>`;
