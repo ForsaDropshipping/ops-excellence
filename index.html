@@ -982,6 +982,10 @@ body.dashWide .dash .card{border-radius:10px}
   .pick-av{width:26px;height:26px;border-radius:8px;background:#efe9fb;color:#4c1d95;font-size:11px;
     font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
   .pick-e{padding:12px 8px;font-size:13px;color:#8b8598;text-align:center}
+  /* كومبوبوكس الكباتن: الاسم كامل بيلف على سطرين بدل ما يتقص */
+  #capPick .pick-l{max-height:min(46vh,300px)}
+  #capPick .pick-o{align-items:flex-start}
+  #capPick .pick-o .nm2{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;word-break:break-word}
   .sug{display:block;width:100%;text-align:right;border:0;background:none;padding:10px 12px;border-radius:8px;
     font:inherit;font-size:15px;color:#141433;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sug:hover,.sug.on{background:#f1ecfe;color:#4c1d95}
@@ -3630,12 +3634,16 @@ function filterCard(o){
   top.appendChild(el('span', 'rChip', o.chip || 'مفلتر بالمدى'));
   box.appendChild(top);
   var row1 = el('div', 'rRow');
-  var qw = el('label', 'rField');
+  var qw = el(o.pick ? 'div' : 'label', 'rField');
   qw.appendChild(document.createTextNode(o.qLabel));
-  var qi = document.createElement('input');
-  qi.type = 'text'; qi.id = o.idQ; qi.value = st.q || ''; qi.placeholder = o.qPlaceholder || '';
-  qi.addEventListener('input', function(){ if (o.onQ) o.onQ(qi.value); });
-  qw.appendChild(qi);
+  if (o.pick) {
+    qw.appendChild(o.pick());
+  } else {
+    var qi = document.createElement('input');
+    qi.type = 'text'; qi.id = o.idQ; qi.value = st.q || ''; qi.placeholder = o.qPlaceholder || '';
+    qi.addEventListener('input', function(){ if (o.onQ) o.onQ(qi.value); });
+    qw.appendChild(qi);
+  }
   row1.appendChild(qw);
   box.appendChild(row1);
   var qrow = el('div', 'quick');
@@ -3669,6 +3677,72 @@ function filterCard(o){
   return box;
 }
 
+/* كومبوبوكس الكباتن — نفس مكوّن الفروع بالحرف، وليسته كل الكباتن من البايلود */
+function capPickItems(){
+  var out = [], c = (P && P.cap) || {};
+  var names = c.names || [], data = c.data || {};
+  for (var i = 0; i < names.length; i++) {
+    var d = data[names[i]] || {};
+    var codes = (d.codes && d.codes.length) ? (' ' + d.codes.join(' ')) : '';
+    out.push({ t: names[i], k: names[i] + codes });
+  }
+  return out;
+}
+function capPickSync(){
+  var root = document.getElementById('capPick');
+  if (!root) return;
+  var t = root.querySelector('.pick-f .t'), btn = root.querySelector('.pick-f');
+  if (t) t.textContent = CAP.q || 'مثال: محمد محمود';
+  if (btn) { if (CAP.q) btn.classList.add('has'); else btn.classList.remove('has'); }
+}
+function capPickBox(){
+  var root = el('div', 'pick');
+  root.id = 'capPick';
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'pick-f' + (CAP.q ? ' has' : '');
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:0 0 auto;color:#a79fbc"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16.4 16.4L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+    '<span class="t">' + (CAP.q || 'مثال: محمد محمود') + '</span>' +
+    '<svg class="ch" width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1l3.5 3.5L8 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  var panel = el('div', 'pick-p');
+  var prow = el('div', 'pick-row');
+  var inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'pick-i'; inp.id = 'capQ';
+  inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-expanded', 'true');
+  inp.setAttribute('aria-label', 'ابحث باسم الكابتن'); inp.setAttribute('autocomplete', 'off');
+  inp.setAttribute('spellcheck', 'false'); inp.setAttribute('inputmode', 'search');
+  inp.placeholder = 'اكتب اسم الكابتن…';
+  var clr = document.createElement('button');
+  clr.type = 'button'; clr.className = 'clear'; clr.setAttribute('aria-label', 'مسح'); clr.textContent = '✕';
+  prow.appendChild(inp); prow.appendChild(clr);
+  var ul = el('ul', 'pick-l');
+  ul.id = 'capPickList'; ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', 'الكباتن');
+  panel.appendChild(prow); panel.appendChild(ul);
+  root.appendChild(btn); root.appendChild(panel);
+
+  var items = capPickItems();
+  pickWireList(root, function(){ return items; }, function(i){
+    var nm = items[i] && items[i].t;
+    if (!nm) return;
+    CAP.q = nm; CAP.limit = 24;
+    capPickSync();
+    renderCapList();
+  }, 'مفيش كابتن بالاسم ده');
+
+  clr.addEventListener('click', function(ev){
+    ev.stopPropagation();
+    inp.value = '';
+    CAP.q = ''; CAP.limit = 24;
+    capPickSync();
+    var e0 = ul.querySelector('.pick-e'); if (e0) e0.remove();
+    [].forEach.call(ul.querySelectorAll('.pick-o'), function(o){ o.hidden = false; o.classList.remove('on'); });
+    try { inp.focus(); } catch (e1) {}
+    renderCapList();
+  });
+  return root;
+}
+
 function renderCaptains(){
   var box = document.getElementById('paneCap');
   if (!box) return;
@@ -3700,7 +3774,7 @@ function renderCaptains(){
   box.appendChild(filterCard({
     st: CAP, bd: bd, idQ: 'capQ', idFrom: 'capFrom', idTo: 'capTo',
     title: 'بحث وفلتر', chip: 'مفلتر بالمدى',
-    qLabel: 'اسم الكابتن أو الكود', qPlaceholder: 'مثال: محمد محمود',
+    qLabel: 'اسم الكابتن أو الكود', qPlaceholder: 'مثال: محمد محمود', pick: capPickBox,
     range: capRange,
     sumText: function(f, t){ return 'المدى المختار: ' + dateLabel(f) + ' – ' + dateLabel(t) + ' (' + daysIncl(f, t) + ' يوم)'; },
     onQ: function(v){ CAP.q = v; CAP.limit = 24; renderCapList(); },
@@ -3841,6 +3915,7 @@ function openCaptain(nm){
   CAP.q = nm;
   var qi = document.getElementById('capQ');
   if (qi) qi.value = nm;
+  try { capPickSync(); } catch (ePS) {}
   renderCapList();
 }
 
@@ -3972,10 +4047,11 @@ function pickWireList(root, getItems, onPick, emptyText){
   var btn = root.querySelector('.pick-f');
   var inp = root.querySelector('.pick-i');
   var ul = root.querySelector('.pick-l');
-  var built = false, rows = [], on = -1, items = [];
+  var built = false, rows = [], on = -1, items = [], keys = [];
   function build(){
     items = getItems() || [];
     if (built) return; built = true;
+    keys = items.map(function(x){ return norm(x.k || x.t); });
     var h = '';
     for (var i = 0; i < items.length; i++) {
       h += '<li class="pick-o" role="option" data-i="' + i + '">' +
@@ -4012,7 +4088,9 @@ function pickWireList(root, getItems, onPick, emptyText){
       var q = norm(inp.value);
       var n = 0;
       rows.forEach(function(o){
-        var hit = !q || norm(o.querySelector('.nm2').textContent).indexOf(q) >= 0;
+        var kk = keys[+o.getAttribute('data-i')];
+        if (kk === undefined) kk = norm(o.querySelector('.nm2').textContent);
+        var hit = !q || kk.indexOf(q) >= 0;
         o.hidden = !hit; if (hit) n++;
       });
       var e = ul.querySelector('.pick-e');
