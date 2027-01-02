@@ -1357,6 +1357,7 @@ main{padding-top:14px!important}
   .bar{height:46px!important;overflow:visible!important}
 }
 .dash .bar,body.dashWide .dash .bar{background:#fff!important;border:1px solid #e7e4f3!important;border-radius:12px!important;box-shadow:none!important;padding:10px 12px!important}
+body.teamWide main{max-width:none!important;margin:0!important;padding-left:18px!important;padding-right:18px!important}
 @media (min-width:821px){
   .dash .bar,body.dashWide .dash .bar{height:auto!important;min-height:46px;flex-wrap:wrap;gap:9px 10px;
     background:#fff!important;border:1px solid #e7e4f3!important;border-radius:12px!important;
@@ -3625,6 +3626,15 @@ function updateTabHero(){
           st.id = 'heroHide';
           st.textContent = '#app header{display:none!important}';
           sh.appendChild(st);
+        }
+        if (!sh.getElementById('uniTeam')) {
+          var st2 = document.createElement('style');
+          st2.id = 'uniTeam';
+          st2.textContent = '#app .card.strip table{max-width:none!important;margin:0!important}'
+            + '@media(min-width:700px){#app table th{font-size:10.5px!important}#app table td{font-size:12.5px!important}'
+            + '#app .type{font-size:12.5px!important}#app .who{font-size:12px!important}#app .who b{font-size:12px!important}'
+            + '#app tr.grp .gt{font-size:12.5px!important}#app tr.grp .gc{font-size:10.5px!important}}';
+          sh.appendChild(st2);
         }
       } catch (eHH) {}
       var h1 = sh.querySelector('#app header h1');
