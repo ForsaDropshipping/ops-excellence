@@ -925,6 +925,24 @@ body.dashWide .dash .card{border-radius:10px}
   }
   main{padding:14px 14px 40px;max-width:760px;margin:0 auto}
   body.teamWide main{max-width:1180px;padding-left:20px;padding-right:20px}
+  /* شريط الهيرو البنفسجي — نفس مكوّن تاب الفريق، بيتنقل بين التلات تابات */
+  #tabHero{background:linear-gradient(160deg,#201A61 0%,#3A1D8A 58%,#5B21B6 100%);color:#fff;
+           padding:14px 16px 22px;border-radius:0 0 22px 22px}
+  #tabHero[hidden]{display:none}
+  #tabHero .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  #tabHero .brand .pill{font-size:10.5px;padding:5px 11px;border-radius:999px;
+        background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);color:#EDE7FB}
+  #tabHero .brand .who{font-size:12px;color:rgba(255,255,255,.75)}
+  #tabHero h1{font-size:21px;font-weight:800;letter-spacing:-.2px;color:#fff;margin:0}
+  #tabHero .sub{margin-top:5px;font-size:12px;color:rgba(255,255,255,.82)}
+  #tabHero .sub b{color:#fff;font-weight:700}
+  @media(max-width:640px){
+    #tabHero{padding:10px 12px 12px;border-radius:0 0 16px 16px}
+    #tabHero h1{font-size:19px}
+    #tabHero .brand{margin-bottom:10px}
+    #tabHero .brand .pill{font-size:9.5px;padding:4px 9px}
+    #tabHero .brand .who{font-size:9.5px}
+  }
   #paneTeam[hidden]{display:none!important}
   .expBtns{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px}
   .expBtn{font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:var(--purple);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
@@ -1265,6 +1283,7 @@ body.dashWide .dash .card{border-radius:10px}
 </nav>
 
 <main>
+  <div id="tabHero" hidden></div>
   <section class="picker" id="pickerSec">
     <div class="pick" id="branchPick">
       <button class="pick-f" id="branchPickBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -3306,6 +3325,58 @@ function tabLabel(id){
   return 'أداء الفروع';
 }
 
+function tabHeroAr(s){ return String(s == null ? '' : s).replace(/[0-9]/g, function(d){ return '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'[d]; }); }
+function tabHeroPeriod(lo, hi){
+  var m1 = Math.floor(lo / 100), m2 = Math.floor(hi / 100);
+  if (!m1 || !m2) return '';
+  var y1 = Math.floor(m1 / 100), y2 = Math.floor(m2 / 100), n1 = m1 % 100, n2 = m2 % 100;
+  if (m1 === m2) return (MONTHS[n1 - 1] || '') + ' ' + tabHeroAr(y1);
+  if (y1 === y2) return (MONTHS[n1 - 1] || '') + ' \u2013 ' + (MONTHS[n2 - 1] || '') + ' ' + tabHeroAr(y2);
+  return (MONTHS[n1 - 1] || '') + ' ' + tabHeroAr(y1) + ' \u2013 ' + (MONTHS[n2 - 1] || '') + ' ' + tabHeroAr(y2);
+}
+/* الشريط البنفسجي: مكوّن واحد بيتنقل بين التلات تابات، والمحتوى والأرقام كلها من نفس
+   البايلود اللي التاب بيرسم منه. تاب الفريق بياخد العنوان والمدى من هيدره نفسه. */
+function updateTabHero(){
+  var box = document.getElementById('tabHero');
+  if (!box) return;
+  var title = 'أداء الفروع', sub = '', who = 'فريق العمليات';
+  if (activeTab === 'captains') {
+    var c = (P && P.cap) || null;
+    var per = (c && c.min && c.max) ? tabHeroPeriod(c.min, c.max) : '';
+    var n = (c && c.names) ? c.names.length : null;
+    title = 'أداء الكباتن';
+    sub = (per ? per + ' · ' : '') + (n == null ? '—' : '<b>' + tabHeroAr(n) + ' كابتن</b>');
+  } else if (activeTab === 'team') {
+    title = 'أداء فريق العمل';
+    var pane = document.getElementById('paneTeam');
+    var sh = pane && pane.shadowRoot;
+    if (sh) {
+      try {
+        if (!sh.getElementById('heroHide')) {
+          var st = document.createElement('style');
+          st.id = 'heroHide';
+          st.textContent = '#app header{display:none!important}';
+          sh.appendChild(st);
+        }
+      } catch (eHH) {}
+      var h1 = sh.querySelector('#app header h1');
+      var sb = sh.querySelector('#app header .sub');
+      if (h1 && String(h1.textContent || '').trim()) title = String(h1.textContent).trim();
+      if (sb && String(sb.textContent || '').trim()) sub = sb.innerHTML;
+    }
+    if (!sub) sub = '';
+  } else {
+    var lo = P && P.rates && P.rates.min, hi = P && P.rates && P.rates.max;
+    var p2 = (lo && hi) ? tabHeroPeriod(lo, hi) : '';
+    var cnt = null;
+    try { cnt = dataNames().length; } catch (eDN) {}
+    sub = (p2 ? p2 + ' · ' : '') + (cnt == null ? '—' : '<b>' + tabHeroAr(cnt) + ' فرع</b>');
+  }
+  box.innerHTML = '<div class="brand"><span class="pill">تربو · عمليات الفروع</span><span class="who">' + who + '</span></div>' +
+    '<h1>' + title + '</h1><div class="sub">' + sub + '</div>';
+  box.hidden = false;
+}
+
 function applyTab(){
   if (!TABS.some(function(t){ return t.id === activeTab; })) activeTab = 'branches';
   try { updatePeriodLbl(); } catch (e9) {}
@@ -3342,6 +3413,7 @@ function applyTab(){
       other.appendChild(document.createTextNode('التاب ده فاضي دلوقتي — هنضيف بياناته قريب.'));
     }
   }
+  try { updateTabHero(); } catch (eH0) {}
   syncToolbar();
 }
 
@@ -4135,6 +4207,14 @@ function renderTeam(){
   if (TEAM.data && TEAM.data.employees && window.TEAMTAB_MOUNT) {
     try { window.TEAMTAB_MOUNT(box); }
     catch (e) { box.textContent = 'تعذر تحميل تاب أداء الفريق.'; }
+    try { updateTabHero(); } catch (eH1) {}
+    try {
+      if (box.shadowRoot && !box.__heroWatch) {
+        box.__heroWatch = 1;
+        new MutationObserver(function(){ if (activeTab === 'team') { try { updateTabHero(); } catch (eH2) {} } })
+          .observe(box.shadowRoot, { childList: true, subtree: true, characterData: true });
+      }
+    } catch (eH3) {}
     return;
   }
   var bd = teamBounds();
