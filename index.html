@@ -1513,6 +1513,11 @@ function branchExcluded(n){
   if (EXCL_KEYS[exKey(s)]) return true;
   return false;
 }
+/* قرار رامي (٢ يناير ٢٠٢٧): أي اسم فرع فيه كلمة «الرئيسي» ميتعرضش في تاب الفروع —
+   قاعدة على الاسم نفسه، مش ليستة أسماء، فأي فرع جديد زي ده بيتشال لوحده. */
+function branchHidden(n){
+  return String(n || '').indexOf('الرئيسي') >= 0;
+}
 
 function buildIndex(){
   allNames = []; nameSet = {}; lowerMap = {}; tabLower = {};
@@ -1547,7 +1552,7 @@ function buildIndex(){
     if (byKey[k]) return;
     byKey[k] = 1; dedup.push(n);
   });
-  allNames = dedup.filter(function(n){ return !branchExcluded(n); });
+  allNames = dedup.filter(function(n){ return !branchExcluded(n) && !branchHidden(n); });
   /* ليستة البحث = نفس الـ٧٧ اللي كل أرقام الصفحة بتتحسب عليهم، مش أي اسم زيادة */
   var _dn = {};
   try { dataNames().forEach(function (n) { _dn[n] = 1; }); } catch (eD) {}
@@ -2481,7 +2486,7 @@ function computeLeaders(){
   for (var i = 0; i < names.length; i++) {
     var m = leaderMetrics(names[i]);
     for (var k in best) {
-      if (!best.hasOwnProperty(k)) continue;
+      if (branchHidden(names[i]) || !best.hasOwnProperty(k)) continue;
       var val = m[k];
       if (val === null || val === undefined || isNaN(val)) continue;
       var b = best[k];
