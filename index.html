@@ -1356,6 +1356,14 @@ main{padding-top:14px!important}
   .bar .dField{flex:0 0 auto!important}
   .bar{height:46px!important;overflow:visible!important}
 }
+@media (min-width:821px){
+  .dash .bar,body.dashWide .dash .bar{height:auto!important;min-height:46px;flex-wrap:wrap;gap:9px 10px;
+    background:#fff!important;border:1px solid #e7e4f3!important;border-radius:12px!important;
+    padding:10px 12px!important;box-shadow:none!important;margin:0 0 12px!important}
+  .dash .bar .bHint{margin-inline-start:auto!important}
+  .dash .bar .btn,.dash .bar .seg{background:#fff}
+  .dash .bar .seg{background:#f4f2fb!important}
+}
 </style>
 </head>
 <body>
@@ -2298,7 +2306,7 @@ function renderRangeBox(){
     return f;
   };
   var qrow = el('div', 'quick');
-  [['آخر ٧ أيام', 7], ['آخر ٣٠ يوم', 30], ['الشهر كامل', 0]].forEach(function(qd){
+  [['آخر 7 أيام', 7], ['آخر 30 يوم', 30], ['الشهر كامل', 0]].forEach(function(qd){
     var qb = document.createElement('button');
     qb.type = 'button';
     qb.className = 'qbtn';
@@ -3910,7 +3918,7 @@ function filterCard(o){
   row1.appendChild(qw);
   box.appendChild(row1);
   var qrow = el('div', 'quick');
-  [['اليوم', 1], ['آخر ٧ أيام', 7], ['آخر ٣٠ يوم', 30], ['الشهر كامل', 0]].forEach(function(qd){
+  [['اليوم', 1], ['آخر 7 أيام', 7], ['آخر 30 يوم', 30], ['الشهر كامل', 0]].forEach(function(qd){
     var qb = document.createElement('button');
     qb.type = 'button';
     var rr = (qd[1] === 1) ? { from: dateStr(todayNum()), to: dateStr(todayNum()) } : (qd[1] ? calLastNDays(qd[1]) : { from: dateStr(bd.lo), to: dateStr(bd.hi) });
@@ -4070,10 +4078,10 @@ function renderCaptains(){
 
   var top10 = el('section', 'card');
   var th = el('div', 'cardHead');
-  th.appendChild(el('div', 'cardTitle', 'أفضل ١٠ كباتن — على مستوى الجمهورية'));
+  th.appendChild(el('div', 'cardTitle', 'أفضل 10 كباتن — على مستوى الجمهورية'));
   top10.appendChild(th);
   var tb = el('div', 'cardBody');
-  tb.appendChild(el('div', 'note', 'الشرط: ٢٠ شحنة على الأقل عشان النسبة تبقى ذات معنى.'));
+  tb.appendChild(el('div', 'note', 'الشرط: 20 شحنة على الأقل عشان النسبة تبقى ذات معنى.'));
 
   var idx = capFineMap();
   var arr = [];
@@ -5406,7 +5414,7 @@ function norm(s) {
 }
 
 const MN = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
-const ARD = function (n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); };
+const ARD = function (n) { return String(n == null ? "" : n); };
 
 function arMonth(ym) {
   const p = ym.split("-");
@@ -5669,10 +5677,10 @@ let DATA = buildData("2026-10-01","2026-12-31");
 
 
 
-const AR = n => String(n).replace(/[0-9]/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const AR = n => (typeof n === "number" && isFinite(n)) ? n.toLocaleString("en-US") : String(n == null ? "" : n);
 const short = n => String(n||"").trim().split(/\s+/).slice(0,2).join(" ");
 const pct = n => AR(String(Math.round(n))) + "٪";
-const pct1 = n => AR(n.toFixed(1).replace(".", "٫")) + "٪";
+const pct1 = n => n.toFixed(1) + "٪";
 function hm(mins){const h=Math.floor(mins/60), m=Math.round(mins%60);
   return (h? AR(h)+" س " : "") + AR(m) + " د";}
 
@@ -5690,7 +5698,7 @@ const MAG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle
 function dm(iso){ var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
 function filters(searchHtml){
   var S = STATE;
-  var defs = [['today','اليوم'],['7','آخر ٧ أيام'],['30','آخر ٣٠ يوم'],['month','الشهر كامل']];
+  var defs = [['today','اليوم'],['7','آخر 7 أيام'],['30','آخر 30 يوم'],['month','الشهر كامل']];
   var segs = defs.map(function(p){ return '<div class="s' + (S.mode===p[0]?' on':'') + '" data-seg="' + p[0] + '">' + p[1] + '</div>'; }).join('');
   var months = DATA.range.months;
   var noteRange = (DATA.range.whole || !months.length) ? '' : '<div class="noteRange">التصنيف معروض لشهر ' + arMonth(months[0]) + (months.length>1 ? ' – ' + arMonth(months[months.length-1]) : '') + ' كامل: تصنيف التاسكات متاح بالشهر، والأرقام العامة محسوبة على الأيام المختارة.</div>';
@@ -5790,7 +5798,7 @@ function screenA(d){
         <div class="r"><span>إجمالي التاسكات</span><b class="num">${AR(d.classTasks)}</b></div>
         <div class="s">${AR(d.typed)} بنوع · ${AR(d.outcomeOnly)} نتيجة بدون تصنيف · ${AR(d.unclassified)} بدون تصنيف</div>
       </div>
-      <div class="mkNote">﹡ أقل من ٥ تاسكات</div>
+      <div class="mkNote">﹡ أقل من 5 تاسكات</div>
       
     </div>
     <div class="foot">${d.period.cur} · من شيت العمليات</div>
@@ -5867,14 +5875,14 @@ function screenB(d, e){
           ${(e.labelRows+e.outcomeOnly-e.tasks)>0?`<tr class="adj"><td>تصنيفين على نفس التاسك (متحسبة مرتين)</td>
             <td class="c num">−${AR(e.labelRows+e.outcomeOnly-e.tasks)}</td><td class="c"></td><td class="c"></td></tr>`:""}
           <tr class="total"><td>الإجمالي</td><td class="c num">${AR(e.tasks)}</td>
-            <td class="c num">١٠٠٪</td><td class="c"></td></tr>
+            <td class="c num">100٪</td><td class="c"></td></tr>
         </tbody>
       </table>
       <div class="fn">النسبة محسوبة من إجمالي التاسكات في الفترة (${AR(e.tasks)}).<br>
         التغيير بيتأثر بتغطية الوسم: في يوليو–سبتمبر كان <b>${AR(e.untaggedPrev)}</b> تاسك بدون تصنيف،
         فالنمو في أي نوع سببه إن الشغل اتوسم، مش إنه زاد.<br>
         «—» في عمود التغيير معناها حاجتين: إما إن النوع ده مالوش فترة سابقة نقارن بيها،
-        أو إن يوليو–سبتمبر كان فيها بين ١ و١٠٠ تصنيف للنوع ده، والتغيير عليها ضوضاء مش انهيار.<br>
+        أو إن يوليو–سبتمبر كان فيها بين 1 و100 تصنيف للنوع ده، والتغيير عليها ضوضاء مش انهيار.<br>
         ${e.outcomeOnly>0?`«نتيجة بدون تصنيف»: <b>${AR(e.outcomeOnly)}</b> تاسك عليها نتيجة من غير تصنيف
         (<b>${AR(e.outcomeOnlyOk)}</b> مستحق / <b>${AR(e.outcomeOnlyNo)}</b> غير مستحق)، عشان كده مالهاش نوع ولا تغيير.`:""}</div>
     </div>
