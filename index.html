@@ -1304,6 +1304,8 @@ html,body,input,button,select,textarea{font-family:"Noto Sans Arabic","Segoe UI"
 .heroPill{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);
   border:1px solid rgba(255,255,255,.28);color:#EDE7FB;margin-inline-start:auto;white-space:nowrap}
 .heroPill[hidden]{display:none}
+.heroAsof{order:2;flex:1 1 100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.66);margin-top:4px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.heroAsof[hidden]{display:none}
 
 /* one tab strip */
 nav.tabs{position:sticky!important;top:0!important;z-index:40!important;display:flex!important;gap:6px!important;
@@ -1403,6 +1405,7 @@ body.teamWide main{max-width:none!important;margin:0!important;padding-left:18px
     <span class="builtRow"><span id="builtLbl"></span><a class="hRefresh" id="refreshBtn" href="#" target="_top" rel="nofollow">↻ تحديث</a></span>
   </div>
   <div class="heroTitleRow"><h1 id="heroTitle">أداء الفروع</h1><span id="heroSummary" class="heroSummary"></span><span id="heroPill" class="heroPill" hidden>مفلتر بالمدى</span></div>
+  <div id="heroAsof" class="heroAsof" hidden></div>
 </div>
 
 <nav class="tabs" id="tabBar">
@@ -3628,6 +3631,13 @@ function tabHeroPeriod(lo, hi){
 }
 /* الشريط البنفسجي: مكوّن واحد بيتنقل بين التلات تابات، والمحتوى والأرقام كلها من نفس
    البايلود اللي التاب بيرسم منه. تاب الفريق بياخد العنوان والمدى من هيدره نفسه. */
+function asofArDate(iso){
+  var p = String(iso == null ? '' : iso).slice(0, 10).split('-');
+  if (p.length < 3 || !p[2] || !p[1]) return '';
+  var mns = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  var ar = function (v) { return String(v).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); };
+  return ar(String(+p[2])) + ' ' + (mns[+p[1] - 1] || '') + ' ' + ar(p[0]);
+}
 function updateTabHero(){
   if (!document.getElementById('heroTitle')) return;
   var title = 'أداء الفروع', sub = '', who = 'فريق العمليات';
@@ -3707,6 +3717,13 @@ function updateTabHero(){
   tEl.textContent = title;
   if (sEl) sEl.innerHTML = sub;
   if (pEl) { try { pEl.hidden = !heroIsFiltered(); } catch (eP) { pEl.hidden = true; } }
+  var aEl = document.getElementById('heroAsof');
+  if (aEl) {
+    var asofTxt = '';
+    if (activeTab === 'team') { try { asofTxt = asofArDate(window.__EVALASOF ? window.__EVALASOF() : null); } catch (eAS2) {} }
+    if (asofTxt) { aEl.textContent = 'البيانات حتى ' + asofTxt; aEl.hidden = false; }
+    else { aEl.textContent = ''; aEl.hidden = true; }
+  }
 }
 function heroIsFiltered(){
   if (activeTab === 'captains') { var b = capBounds(); return !(CAP.from === dateStr(b.lo) && CAP.to === dateStr(b.hi)); }
@@ -4734,7 +4751,7 @@ function attFor(name, month){
 }
 
 /* ---- api=eval: الإنجاز وزمن الحل لكل موظف × شهر ---- */
-var EVALROWS = null, EVALLOAD = false;
+var EVALROWS = null, EVALLOAD = false, EVALASOF = null;
 function evalFetch(cb){
   var soon = function (f) { if (f) setTimeout(function () { try { f(); } catch (eS) {} }, 0); };
   if (EVALROWS) { soon(cb); return; }
@@ -4748,6 +4765,8 @@ function evalFetch(cb){
     try { delete window[cbName]; } catch (e) {}
     EVALLOAD = false;
     EVALROWS = (r && r.ok && r.eval && r.eval.rows) ? r.eval.rows : null;
+    EVALASOF = (r && r.ok && r.eval && r.eval.dataAsOf) ? String(r.eval.dataAsOf) : null;
+    try { if (activeTab === 'team') updateTabHero(); } catch (eAS) {}
     if (cb) { try { cb(); } catch (e2) {} }
   };
   var base = APP_URL || APP_FALLBACK_URL;
@@ -4757,6 +4776,7 @@ function evalFetch(cb){
   document.body.appendChild(sc);
 }
 window.__EVALGET = function () { return EVALROWS; };
+window.__EVALASOF = function () { return EVALASOF; };
 function evalRec(name, month){
   var R = window.__EVALGET ? window.__EVALGET() : null;
   if (!R || !R.length) return null;
