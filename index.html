@@ -6052,7 +6052,7 @@ function compareCard(d){
   const th = heads.map(function (h) { return '<th class="n">' + h + '</th>'; }).join('');
   const body = rows.map(function (r) {
     const tds = r.cells.map(function (v, i) { return '<td class="cnt num" data-label="' + (heads[i] || '') + '"><span class="cv">' + AR(v) + '</span></td>'; }).join('');
-    return '<tr class="row"><td class="cmpName"><div class="type">' + r.name + '</div></td>' + tds + '</tr>';
+    return '<tr class="row"><td class="cmpName"><div class="type" style="white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35">' + r.name + '</div></td>' + tds + '</tr>';
   }).join('');
   return '<style>@media(min-width:821px){#app table.cmpTable .cl{display:none!important}}' +
     '#app table.cmpTable td.cmpName .type{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}</style><div class="card strip">' +
