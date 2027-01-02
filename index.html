@@ -3635,8 +3635,7 @@ function asofArDate(iso){
   var p = String(iso == null ? '' : iso).slice(0, 10).split('-');
   if (p.length < 3 || !p[2] || !p[1]) return '';
   var mns = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  var ar = function (v) { return String(v).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[+c]; }); };
-  return ar(String(+p[2])) + ' ' + (mns[+p[1] - 1] || '') + ' ' + ar(p[0]);
+  return String(+p[2]) + ' ' + (mns[+p[1] - 1] || '') + ' ' + String(+p[0]);
 }
 function updateTabHero(){
   if (!document.getElementById('heroTitle')) return;
