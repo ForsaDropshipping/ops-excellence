@@ -5598,6 +5598,10 @@ window.TEAMTAB_MOUNT = function (host) {
     var ste = document.createElement("style");
     ste.id = "evalCss";
     ste.textContent = `  /* ---- تقييم الفريق الشهري ---- */
+@media(max-width:640px){
+  #app .note.evalNote{display:block;font-size:9.5px;line-height:1.6;margin:8px 0 0;padding:0 2px;color:#7A7488}
+  #app .note.evalNote b{color:#4A4360}
+}
   .evalBar{margin:0 0 10px}
   .evalBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;
     font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#4c1d95,#7c3aed);border:0;
@@ -6402,7 +6406,7 @@ function screenE(d, month, sel){
           (hasMonth ? 'مفيش بيانات حضور للموظف ده في الشهر' : 'الشهر ده مفيش فيه بيانات حضور (المصدر بيبدأ من نوفمبر ٢٠٢٦)') + '</div></div>';
       })() +
     '</div>' +
-    '<div class="note">' + (one.have >= 5
+    '<div class="note evalNote">' + (one.have >= 5
         ? 'الدرجة مرجّحة بأوزان المكوّنات (الجودة ٣٥٪ · زمن الحل ٢٠٪ · الحجم ١٥٪ · الإنجاز ١٥٪ · الحضور ١٥٪).'
         : 'الدرجة محسوبة من المتاح بس (' + AR(one.have) + ' من ٥) — ناقص: ' + (one.missing && one.missing.length ? one.missing.join(' · ') : '—') + ' · مش درجة نهائية لحد ما المكوّن ده يوصل.') + '</div>' +
     '</div>') : '';
