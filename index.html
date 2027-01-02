@@ -925,6 +925,7 @@ body.dashWide .dash .card{border-radius:10px}
   }
   main{padding:14px 14px 40px;max-width:760px;margin:0 auto}
   body.teamWide main{max-width:1180px;padding-left:20px;padding-right:20px}
+  #paneTeam[hidden]{display:none!important}
   .expBtns{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px}
   .expBtn{font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:var(--purple);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
   .expBtn.ghost{background:#fff;color:var(--purple);border:1.5px solid var(--purple)}
@@ -3320,7 +3321,7 @@ function applyTab(){
   if (pick) pick.hidden = !isB;
   if (outEl) outEl.hidden = !isB;
   if (capPane) capPane.hidden = !isC;
-  if (teamPane) teamPane.hidden = !isT;
+  if (teamPane) { teamPane.hidden = !isT; try { teamPane.style.display = isT ? '' : 'none'; } catch (eT0) {} }
   if (other) other.hidden = isB || isC || isT;
   var tb = document.getElementById('toolbar');
   if (tb && !isB) tb.hidden = true;
