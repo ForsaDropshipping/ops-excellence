@@ -5440,6 +5440,76 @@ window.TEAMTAB_MOUNT = function (host) {
     var stm = document.createElement("style");
     stm.textContent = window.TEAMTAB_MOBILE_CSS || "";
     root.appendChild(stm);
+    var ste = document.createElement("style");
+    ste.id = "evalCss";
+    ste.textContent = `  /* ---- تقييم الفريق الشهري ---- */
+  .evalBar{margin:0 0 10px}
+  .evalBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;
+    font-size:13.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#4c1d95,#7c3aed);border:0;
+    border-radius:12px;padding:12px 14px;cursor:pointer;box-shadow:0 6px 16px rgba(109,40,217,.22)}
+  .evalBtn span{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.78)}
+  .evalHead{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+  .evalHead .back{margin:0}
+  .mpick{margin-inline-start:auto;display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid #E7E4F3;
+    border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;color:#6B6980}
+  .mpick select{font:inherit;font-size:12.5px;font-weight:800;color:#141433;border:0;background:none;outline:none}
+  .top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}
+  .top3c{background:#fff;border:1px solid #E7E4F3;border-radius:14px;padding:12px 12px 10px;box-shadow:0 2px 10px rgba(15,26,75,.05)}
+  .top3c .md{width:22px;height:22px;border-radius:7px;background:#EFE9FB;color:#4C1D95;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+  .top3c .nm{font-size:12.5px;font-weight:800;color:#141433;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top3c .sc{font-size:19px;font-weight:800;color:#4C1D95;margin-top:4px;font-variant-numeric:tabular-nums}
+  .top3c .sc small{display:block;font-size:9.5px;font-weight:700;color:#8B8598;margin-top:1px}
+  .evTable{table-layout:auto!important;width:100%}
+  .evTable td.empn .type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .waitCard{background:#FBFAFE;border:1px dashed #D9D3EE;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+  .waitCard b{display:block;font-size:13px;font-weight:800;color:#3B1D6E;margin-bottom:4px}
+  .waitCard span{font-size:10.5px;color:#6B6985;line-height:1.6}
+  .outLine{margin-top:10px;font-size:10.5px;line-height:1.7;color:#5c5c78;background:#FBFAFE;border:1px dashed #E3DEF2;border-radius:10px;padding:8px 10px}
+  .outLine b{color:#141433;font-weight:800}
+  .outLine span{color:#8B8598;font-size:9.5px}
+  .evTable tr.row{cursor:pointer}
+  .evTable tr.row.on td{background:#F5F0FE}
+  .evTable td.rk{font-weight:800;color:#4C1D95}
+  .evTable td.empn .type{font-weight:700}
+  .person .bigv{margin-inline-start:auto;text-align:left}
+  .bigv .v{font-size:26px;font-weight:800;color:#4C1D95;line-height:1;font-variant-numeric:tabular-nums}
+  .bigv .v small{font-size:10px;font-weight:700;color:#8B8598;margin-inline-start:3px}
+  .bigv .inc{font-size:9.5px;font-weight:700;color:#B4690E;margin-top:4px}
+  .cmpGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .cmp2{background:#FBFAFE;border:1px solid #EDE7FB;border-radius:11px;padding:9px 10px}
+  .cmp2.miss{background:#FFF7E8;border-color:#F3D9A8}
+  .cmp2 .k{font-size:9.5px;font-weight:700;color:#8B8598}
+  .cmp2 .v{font-size:14px;font-weight:800;color:#141433;margin-top:2px;font-variant-numeric:tabular-nums}
+  .cmp2.miss .v{font-size:11.5px;font-weight:800;color:#8A4B00}
+  .cmp2 .s{font-size:9px;color:#9C96AA;line-height:1.45;margin-top:3px}
+  @media(max-width:820px){
+    .evTable{display:block!important;width:100%!important;table-layout:auto!important}
+    .evTable thead{display:none!important}
+    .evTable tbody{display:block!important}
+    .evTable tr.row{display:grid!important;grid-template-columns:24px minmax(0,1fr) auto!important;gap:2px 8px!important;
+      padding:9px 12px!important;border-bottom:1px solid #EDE7FB!important;background:none!important}
+    .evTable tr.row.on{background:#F5F0FE!important}
+    .evTable td{display:block!important;border:0!important;padding:0!important;background:none!important;text-align:right!important;white-space:nowrap!important}
+    .evTable td.rk{grid-column:1;grid-row:1;font-size:11px!important;color:#8B8598!important;font-weight:800!important}
+    .evTable td.empn{grid-column:2;grid-row:1;min-width:0}
+    .evTable td.empn .type{font-size:12.5px!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    .evTable td.cnt{grid-column:3;grid-row:1;font-size:16px!important;font-weight:800!important;color:#4C1D95!important;text-align:left!important}
+    .evTable td:nth-child(4){grid-column:3;grid-row:2;text-align:left!important}
+    .evTable td:nth-child(5){grid-column:2/3;grid-row:2}
+    .evTable td:nth-child(6){grid-column:1/2;grid-row:2}
+    .evTable td:nth-child(n+4){font-size:10.5px!important;color:#5c5c78!important;font-weight:700!important}
+    .evTable td[data-l]:before{content:attr(data-l) ' · ';font-size:9px;font-weight:700;color:#9C96AA}
+    .top3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .top3c{padding:9px 8px}
+    .top3c .nm{font-size:11px}
+    .top3c .sc{font-size:16px}
+    .cmpGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .person{flex-wrap:wrap;gap:8px}
+    .person .bigv{margin-inline-start:0;width:100%;display:flex;align-items:baseline;gap:8px}
+  }
+`;
+    root.appendChild(ste);
     var box = document.createElement("div");
     box.id = "app";
     root.appendChild(box);
@@ -5586,6 +5656,8 @@ function compute(from, to) {
     const e = RAW.employees[r[2]];
     L.emp[e] = (L.emp[e] || 0) + r[3];
     const c = cell(r[2]);
+    c.ok = (c.ok || 0) + (r[4] || 0);
+    c.no = (c.no || 0) + (r[5] || 0);
     const nm = RAW.labels[r[1]];
     c.labels[nm] = (c.labels[nm] || 0) + r[3];
   });
@@ -5709,7 +5781,9 @@ function buildData(from, to) {
       tasks: e.tasks,
       prev: p ? p.tasks : null,
       chg: (p && p.tasks) ? Math.round((e.tasks - p.tasks) * 1000 / p.tasks) / 10 : null,
-      solveMin: e.timed ? Math.round(e.minutes / e.timed) : null,
+      solveMin: (function (v) { return (v !== null && isFinite(v) && v > 0 && v < 1440) ? Math.round(v) : null; })(e.timed ? e.minutes / e.timed : null),
+      okCount: e.ok || 0,
+      noCount: e.no || 0,
       done: e.done,
       labelRows: Object.keys(e.labels).reduce(function (s, L) { return s + e.labels[L]; }, 0),
       untagged: e.untagged,
@@ -5895,6 +5969,7 @@ function screenA(d){
   return `${head(d)}
   <div class="wrap">
     ${filters(`${pickHTML(null)}`)}
+    <div class="evalBar"><button type="button" class="evalBtn" data-view="E">تقييم الفريق الشهري<span>الترتيب · أفضل ٣ · كارت الموظف</span></button></div>
     <div class="kpis two">
       <div class="krow">
         <div class="kpi"><div class="k">له نوع</div><div class="v num">${AR(d.typed)}<small>${AR(d.labelCount)} تصنيف</small></div></div>
@@ -5949,6 +6024,155 @@ function compareCard(d){
     '<table class="cmpTable"><colgroup><col><col style="width:104px"><col style="width:104px"><col style="width:96px"><col style="width:88px"><col style="width:120px"></colgroup>' +
     '<thead><tr><th>الفرد</th>' + th + '</tr></thead><tbody>' + body + '</tbody></table>' +
     '<div class="sum"><div class="s">الأعداد على نفس المدى المختار فوق · مرتبة تنازليًا حسب تاسكات التحقيق</div></div>' +
+    '</div>';
+}
+
+/* ---- الشاشة: تقييم الفريق الشهري (شهر واحد، مش مدى أيام) ---- */
+function evalMonthList(){ return RAW.months.slice(); }
+function evalMonthDefault(){
+  /* آخر شهر كامل عندنا داتا تغطيه — الشهر الناقص (زي يناير اللي فيه يومين) مش مناسب لتقييم شهري */
+  var lastDay = RAW.days[RAW.days.length - 1] || '';
+  var ms = RAW.months.slice();
+  for (var i = ms.length - 1; i >= 0; i--) {
+    var m = ms[i];
+    var endOfMonth = m + '-31';
+    if (endOfMonth > lastDay) continue;
+    if (evalRows(m).some(function (r) { return r.tasks > 0; })) return m;
+  }
+  for (var j = ms.length - 1; j >= 0; j--) { if (evalRows(ms[j]).some(function (r) { return r.tasks > 0; })) return ms[j]; }
+  return ms[ms.length - 1];
+}
+/* المكوّنات الخمسة: تلاتة ليها داتا حقيقية، واتنين مش موجودين في أي مصدر */
+function evalRows(month){
+  var mi = RAW.months.indexOf(month);
+  var rows = [];
+  RAW.employees.forEach(function (nm, ei) {
+    var t = 0, mins = null, timed = 0, ok = 0, no = 0;
+    RAW.employeeMonth.forEach(function (r) {
+      if (r[0] !== mi || r[1] !== ei) return;
+      t += r[2];
+      if (r[3] >= 0) { mins = (mins === null ? 0 : mins) + r[3] * r[2]; timed += r[2]; }
+    });
+    RAW.labelEmployee.forEach(function (r) {
+      if (r[0] !== mi || r[2] !== ei) return;
+      ok += (r[4] || 0); no += (r[5] || 0);
+    });
+    RAW.outcomeOnly.forEach(function (r) {
+      if (r[0] !== mi || r[1] !== ei) return;
+      ok += (r[2] || 0); no += (r[3] || 0);
+    });
+    /* الأخطاء الحقيقية من شيت Quality: [monthIdx, empIdx, count, weight] */
+    var qCount = 0, qWeight = 0, qSeen = false;
+    (RAW.qualityMonth || []).forEach(function (r) {
+      if (r[0] !== mi || r[1] !== ei) return;
+      qSeen = true;
+      qCount += (r[2] || 0); qWeight += (r[3] || 0);
+    });
+    var sm = timed ? mins / timed : null;
+    if (!(sm !== null && isFinite(sm) && sm > 0 && sm < 1440)) sm = null;   /* الوسيط لازم يكون دقايق معقولة (أقل من يوم) */
+    rows.push({ name: nm, tasks: t, solveMin: sm === null ? null : Math.round(sm), ok: ok, no: no, evaluated: ok + no,
+                qCount: qCount, qWeight: qWeight, qSeen: qSeen });
+  });
+  return rows;
+}
+var EVAL_MIN_TASKS = 100;   /* أقل عيّنة نقبلها في الترتيب */
+var EVAL_MIN_RESULTS = 20;  /* لازم يكون فيه نتائج مقاسة فعلًا قبل ما نحسب جودة */
+/* أوزان المكوّنات — الجودة ٣٥٪ · زمن الحل ٢٠٪ · الحجم ١٥٪ · الإنجاز ١٥٪ · الحضور ١٥٪ */
+var EVAL_W = { q: 0.35, t: 0.20, v: 0.15, ach: 0.15, att: 0.15 };
+function evalScore(rows){
+  var live = rows.filter(function (r) { return r.tasks >= EVAL_MIN_TASKS; });
+  var maxTasks = Math.max.apply(null, live.map(function (r) { return r.tasks; }).concat([1]));
+  var times = live.map(function (r) { return r.solveMin; }).filter(function (v) { return v !== null && v > 0; });
+  var bestMin = times.length ? Math.min.apply(null, times) : null;
+  rows.forEach(function (r) {
+    r.eligible = r.tasks >= EVAL_MIN_TASKS;
+    r.reason = (r.tasks === 0) ? 'مفيش داتا الشهر ده' : (!r.eligible ? 'عيّنة غير كافية · ' + AR(r.tasks) + ' تاسك' : '');
+    /* الجودة = ١ − (وزن الأخطاء ÷ تاسكات الشهر) — الوزن من qualityMonth (شيت Quality) */
+    r.q = (r.eligible && r.tasks > 0) ? Math.max(0, Math.min(100, (1 - (r.qWeight / r.tasks)) * 100)) : null;
+    r.vol = r.eligible ? (r.tasks / maxTasks) * 100 : null;
+    r.spd = (r.eligible && r.solveMin && bestMin) ? Math.min(100, (bestMin / r.solveMin) * 100) : null;
+    /* الدرجة المرجّحة: مجموع (الوزن × المكوّن) ÷ مجموع أوزان المكوّنات المتاحة */
+    var pairs = [];
+    if (r.q !== null) pairs.push([EVAL_W.q, r.q]);
+    if (r.spd !== null) pairs.push([EVAL_W.t, r.spd]);
+    if (r.vol !== null) pairs.push([EVAL_W.v, r.vol]);
+    var wsum = pairs.reduce(function (a, b) { return a + b[0]; }, 0);
+    r.score = (r.eligible && wsum > 0) ? pairs.reduce(function (a, b) { return a + b[0] * b[1]; }, 0) / wsum : null;
+    r.have = pairs.length;
+    r.wCovered = Math.round(wsum * 100);
+  });
+  var anyScore = rows.filter(function (r) { return r.have >= 2; });
+  var showRank = anyScore.length > 0;   /* مكوّن واحد = مفيش ترتيب ولا درجة */
+  var ranked = rows.filter(function (r) { return r.eligible && r.have >= 2; });
+  ranked.sort(function (a, b) { return (b.score === null ? -1 : b.score) - (a.score === null ? -1 : a.score) || b.tasks - a.tasks; });
+  ranked.forEach(function (r, i) { r.rank = i + 1; });
+  var out = rows.filter(function (r) { return !r.eligible; });
+  return { ranked: ranked, out: out, all: rows, showRank: showRank };
+}
+function screenE(d, month, sel){
+  month = month || evalMonthDefault();
+  var scored = evalScore(evalRows(month));
+  var rows = scored.ranked, outside = scored.out, showRank = scored.showRank;
+  var mi = RAW.months.indexOf(month);
+  var opts = evalMonthList().map(function (m) {
+    return '<option value="' + m + '"' + (m === month ? ' selected' : '') + '>' + arMonth(m) + '</option>';
+  }).join('');
+  var medal = ['١', '٢', '٣'];
+  var top3 = (!showRank ? '' : rows.slice(0, 3).map(function (r, i) {
+    return '<div class="top3c"><div class="md">' + medal[i] + '</div>' +
+      '<div class="nm">' + r.name + '</div>' +
+      '<div class="sc">' + (r.score === null ? '—' : AR(Math.round(r.score))) + '<small>من 100 · ' + AR(r.have) + '/٥ مكوّنات</small></div></div>';
+  }).join(''));
+  var table = '<table class="evTable"><colgroup><col style="width:44px"><col><col style="width:92px"><col style="width:88px"><col style="width:84px"><col style="width:74px"></colgroup>' +
+    '<thead><tr><th>#</th><th>الموظف</th><th class="n">الدرجة المبدئية</th><th class="n">الجودة (الأخطاء)</th><th class="n">زمن الحل</th><th class="n">الحجم</th></tr></thead><tbody>' +
+    rows.map(function (r) {
+      return '<tr class="row' + (sel === r.name ? ' on' : '') + '" data-emp="' + r.name + '">' +
+        '<td class="rk">' + AR(r.rank) + '</td>' +
+        '<td class="empn"><div class="type">' + r.name + '</div></td>' +
+        '<td class="cnt num">' + (r.score === null ? '<span class="dash">—</span>' : AR(Math.round(r.score))) + '</td>' +
+        '<td class="num" data-l="الجودة">' + (r.q === null ? '<span class="dash">—</span>' : (AR(Math.round(r.q)) + '٪' + (r.qWeight === 0 ? '<sup class="mk">﹡</sup>' : ''))) + '</td>' +
+        '<td class="num" data-l="زمن الحل">' + (r.solveMin === null ? '<span class="dash">—</span>' : AR(r.solveMin) + ' د') + '</td>' +
+        '<td class="num" data-l="الحجم">' + (r.tasks ? AR(r.tasks) : '<span class="dash">—</span>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+  var all = scored.all;
+  var one = all.filter(function (r) { return r.name === sel; })[0]
+         || rows[0]
+         || all.slice().sort(function (a, b) { return b.tasks - a.tasks; })[0]
+         || null;
+  var outsideLine = outside.length ? ('<div class="outLine"><b>' + AR(outside.length) + ' خارج الترتيب:</b> ' +
+      outside.map(function (r) { return r.name + ' <span>(' + r.reason + ')</span>'; }).join(' · ') + '</div>') : '';
+  var comp = function (label, val, note, missing) {
+    return '<div class="cmp2' + (missing ? ' miss' : '') + '">' +
+      '<div class="k">' + label + '</div>' +
+      '<div class="v">' + (missing ? 'بيانات غير متاحة' : val) + '</div>' +
+      '<div class="s">' + note + '</div></div>';
+  };
+  var card = one ? ('<div class="card strip"><div class="card-h"><h2>كارت الموظف</h2><span class="tag">' + arMonth(month) + '</span></div>' +
+    '<div class="person"><div class="av">' + (one.name.split(/\s+/)[0] || '').slice(0, 1) + '.' + (one.name.split(/\s+/)[1] || '').slice(0, 1) + '.</div>' +
+    '<div><div class="nm">' + one.name + '</div><div class="rl">' + (showRank && one.rank ? ('ترتيب ' + AR(one.rank) + ' من ' + AR(rows.length) + ' · ') : '') + AR(one.tasks) + ' تاسك</div></div>' +
+    (showRank ? ('<div class="bigv"><div class="v">' + (one.score === null ? '—' : AR(Math.round(one.score))) + '<small>' + (one.score !== null ? 'من 100' : '') + '</small></div>' +
+      '<div class="inc">' + (one.eligible ? ('درجة غير مكتملة · ' + AR(one.have) + ' من ٥ مكوّنات') : one.reason) + '</div></div>')
+      : ('<div class="bigv"><div class="inc">بانتظار مكوّنين على الأقل</div></div>')) + '</div>' +
+    '<div class="cmpGrid">' +
+      comp('الجودة (الأخطاء)', AR(Math.round(one.q)) + '٪', (one.qWeight === 0 ? 'صفر أخطاء مسجلة في شيت Quality' : (AR(one.qCount) + ' خطأ (وزن ' + AR(one.qWeight) + ') على ' + AR(one.tasks) + ' تاسك')), one.q === null) +
+      comp('زمن الحل', AR(one.solveMin) + ' دقيقة', 'وسيط زمن الحل في الشهر', one.solveMin === null) +
+      comp('الحجم', AR(one.tasks) + ' تاسك', 'عدد التاسكات في الشهر', !one.tasks) +
+      comp('الإنجاز', '', 'Done/Assigned و Validation→Done مش موجودين في الداتا', true) +
+      comp('الحضور', '', 'مفيش أي مصدر حضور في api=team ولا في التصدير', true) +
+    '</div>' +
+    '<div class="note">الدرجة مرجّحة بأوزان المكوّنات (الجودة ٣٥٪ · زمن الحل ٢٠٪ · الحجم ١٥٪ · الإنجاز ١٥٪ · الحضور ١٥٪) وبتتحسب من المتاح بس (' + AR(one.have) + ' من ٥) — مش درجة نهائية لحد ما باقي المكوّنات توصل.</div>' +
+    '</div>') : '';
+  return head(d) +
+    '<div class="wrap">' +
+      '<div class="evalHead"><button type="button" class="back" id="backE">‹ رجوع لأداء الفريق</button>' +
+        '<label class="mpick"><span>الشهر</span><select id="evalMonth">' + opts + '</select></label></div>' +
+      (showRank ? ('<div class="top3">' + top3 + '</div>') :
+        ('<div class="waitCard"><b>الشاشة جاهزة — بانتظار مكوّنات التقييم</b>' +
+         '<span>الدرجة والترتيب مش هيتعرضوا غير لما يبقى فيه مكوّنين متاحين على الأقل. المتاح دلوقتي: الحجم فقط.</span></div>')) +
+      (showRank ? ('<div class="card strip"><div class="card-h"><h2>ترتيب الفريق</h2><span class="tag">' + AR(rows.length) + ' موظف</span></div>' + table +
+        '<div class="sum"><div class="s">الدرجة على مكوّنين من خمسة — زمن الحل والإنجاز والحضور لسه مش متاحين، فالترتيب مبدئي ومش نهائي. · ﹡ = صفر أخطاء مسجلة في شيت Quality</div></div>' +
+        outsideLine + '</div>') : '') +
+      card +
     '</div>';
 }
 function screenB(d, e){
@@ -6103,7 +6327,8 @@ function wirePick(){
 
 /* ---- view state: A = the whole team, B = one person's card ---- */
 const qp = new URLSearchParams(location.search);
-let view = (qp.get("s") || "A").toUpperCase() === "B" ? "B" : "A";
+let view = (qp.get("s") || "A").toUpperCase() === "B" ? "B" : ((qp.get("s") || "").toUpperCase() === "E" ? "E" : "A");
+let evalMonth = null, evalSel = null;
 let person = Number.isInteger(+qp.get("p")) && qp.get("p") !== null
   ? Math.min(Math.max(+qp.get("p"), 0), DATA.people.length - 1)
   : DATA.defaultPerson;
@@ -6114,9 +6339,17 @@ function selectPerson(i){
 }
 function render(){
   const app = document.getElementById("app");
-  app.innerHTML = view === "B" ? screenB(DATA, DATA.people[person]) : screenA(DATA);
+  app.innerHTML = view === "E" ? screenE(DATA, evalMonth, evalSel)
+                  : (view === "B" ? screenB(DATA, DATA.people[person]) : screenA(DATA));
   const back = document.getElementById("back");
   if(back) back.addEventListener("click", () => { view = "A"; render(); window.scrollTo(0,0); });
+  const backE = document.getElementById("backE");
+  if(backE) backE.addEventListener("click", () => { view = "A"; render(); window.scrollTo(0,0); });
+  const mv = document.getElementById("evalMonth");
+  if(mv) mv.addEventListener("change", () => { evalMonth = mv.value; evalSel = null; render(); });
+  const evBtn = app.querySelector('[data-view="E"]');
+  if(evBtn) evBtn.addEventListener("click", () => { view = "E"; if(!evalMonth) evalMonth = evalMonthDefault(); render(); window.scrollTo(0,0); });
+  app.querySelectorAll("[data-emp]").forEach(tr => tr.addEventListener("click", () => { evalSel = tr.getAttribute("data-emp"); render(); }));
   wirePick();
 }
 /* ---- live range state ---- */
