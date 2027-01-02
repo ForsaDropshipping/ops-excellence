@@ -5617,6 +5617,10 @@ window.TEAMTAB_MOUNT = function (host) {
     var ste = document.createElement("style");
     ste.id = "evalCss";
     ste.textContent = `  /* ---- تقييم الفريق الشهري ---- */
+  /* توحيد: نفس كارت وهيدر وبطاقات باقي التابات */
+  #app .evalWrap .card{border-radius:10px;box-shadow:0 1px 6px rgba(15,26,75,.04);padding:13px 14px}
+  #app .evalWrap .card-h h2{font-size:13.5px}
+  #app .evalWrap .top3c{border-radius:12px;box-shadow:none;padding:10px 12px}
 @media(max-width:640px){
   #app .note.evalNote{display:block;font-size:9.5px;line-height:1.6;margin:8px 0 0;padding:0 2px;color:#7A7488}
   #app .note.evalNote b{color:#4A4360}
@@ -6430,7 +6434,7 @@ function screenE(d, month, sel){
         : 'الدرجة محسوبة من المتاح بس (' + AR(one.have) + ' من ٥) — ناقص: ' + (one.missing && one.missing.length ? one.missing.join(' · ') : '—') + ' · مش درجة نهائية لحد ما المكوّن ده يوصل.') + '</div>' +
     '</div>') : '';
   return head(d) +
-    '<div class="wrap">' +
+    '<div class="wrap evalWrap">' +
       '<div class="evalHead"><button type="button" class="back" id="backE">‹ رجوع لأداء الفريق</button>' +
         '<label class="mpick"><span>الشهر</span><select id="evalMonth">' + opts + '</select></label></div>' +
       (showRank ? ('<div class="top3">' + top3 + '</div>') :
